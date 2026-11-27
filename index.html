@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>時間割交換パズル｜月〜金×4限・実務課題24</title>
+<style>
+:root{--bg:#f3f5f8;--panel:#fff;--line:#dbe2eb;--ink:#1f2d3d;--sub:#5b6b80;--accent:#2563eb;--ok:#15803d;--ng:#b91c1c;
+--A:#dbeafe;--Ai:#1e4e8c;--B:#dcfce7;--Bi:#166534;--C:#fef3c7;--Ci:#854d0e;--D:#f3e8ff;--Di:#6b21a8}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+header{background:#1f2d3d;color:#fff;padding:10px 24px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;position:sticky;top:0;z-index:55;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+header h1{font-size:15px;margin:0;font-weight:700;letter-spacing:.02em;color:#c5d0de;white-space:nowrap;padding-right:22px;border-right:1px solid #3a4d66;cursor:help}
+.htask{flex:1;min-width:280px}
+header .taskhead{margin:0 0 3px}
+header .chip{background:#2f4157;color:#dbe4ef;font-size:11.5px;padding:2px 9px}
+header .chip.cat{background:#fff;color:#1f2d3d;font-weight:700}
+header .chip.stars{background:#4a3c12;color:#ffd666}
+header .chip.done{background:#14532d;color:#bbf7d0}
+header .chip.state.r{background:#7f1d1d;color:#fecaca}header .chip.state.g{background:#14532d;color:#bbf7d0}
+header .taskhead{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.htitle{font-size:13px;color:#c5d0de;font-weight:700;margin-right:4px}
+.goal{display:flex;align-items:baseline;gap:10px;margin:5px 0 4px}
+.todo{flex:none;background:#facc15;color:#1f2d3d;font-weight:800;font-size:13px;padding:3px 10px;border-radius:6px;position:relative;top:-2px}
+#goal{font-size:20px;font-weight:700;color:#fff;line-height:1.45}
+#goal b{color:#fde68a}
+.finish{font-size:12.5px;color:#b8c5d6;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.finish b{color:#fff}
+.hnav{display:flex;align-items:center;gap:8px}
+header .prog{font-size:13px;background:#2f4157;padding:6px 12px;border-radius:20px;white-space:nowrap}
+.hbtn{font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:8px;border:1px solid #4a5f7a;background:#2f4157;color:#fff;cursor:pointer;white-space:nowrap}
+.hbtn:hover{background:#41587a}
+.hbtn.primary{background:var(--accent);border-color:var(--accent)}
+.hbtn.primary:hover{background:#1d4ed8}
+.layout{padding:16px;max-width:1720px;margin:auto}
+#tasklist h3{font-size:12px;color:var(--sub);margin:12px 6px 4px;letter-spacing:.05em}
+#tasklist h3:first-child{margin-top:0}
+.listhead{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.listhead b{font-size:15px;flex:1}
+.float:not(.floating) #tasklist .cols{columns:3 260px;column-gap:14px}
+.float:not(.floating) #tasklist h3{break-after:avoid}.titem{break-inside:avoid}
+.titem{display:grid;grid-template-columns:18px 1fr auto;gap:6px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:7px 8px;border-radius:7px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer;line-height:1.35}
+.titem:hover{background:#eef3fb}
+.titem.active{background:#dbe7fb;font-weight:700}
+.titem .chk{color:var(--ok);font-weight:700}
+.titem .st{color:#d29b00;font-size:11px;letter-spacing:-1px}
+.side-foot{border-top:1px solid var(--line);margin-top:10px;padding:8px 6px 2px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--sub)}
+.linkbtn{border:0;background:none;color:var(--sub);text-decoration:underline;cursor:pointer;font:inherit;font-size:12px;padding:0}
+main{min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.panel h2{font-size:16px;margin:0 0 4px}
+.panel h3{font-size:15px;margin:0 0 4px}
+.taskhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.chip{font-size:12px;padding:3px 9px;border-radius:12px;background:#eef2f7;color:#40536b}
+.chip.cat{background:#1f2d3d;color:#fff}
+.chip.stars{background:#fff6d9;color:#a06c00}
+.chip.done{background:#dcfce7;color:var(--ok)}
+#story{margin:0 0 10px;line-height:1.7;color:#334458}
+.taskgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+.box{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.box h4{margin:0 0 6px;font-size:12px;color:var(--sub);letter-spacing:.05em}
+#conds,#rules{list-style:none;margin:0;padding:0}
+#conds li,#rules li{display:flex;gap:8px;align-items:baseline;padding:3px 0;line-height:1.5}
+.mk{display:inline-block;width:20px;height:20px;line-height:20px;border-radius:50%;text-align:center;font-size:12px;font-weight:700;flex:none}
+.ok .mk{background:#dcfce7;color:var(--ok)}.ng .mk{background:#fee2e2;color:var(--ng)}
+li .val{margin-left:auto;font-size:12px;color:var(--sub);white-space:nowrap}
+li.ng .val{color:var(--ng)}
+details.tip{margin-top:10px;font-size:13px;color:#334458}
+details.tip summary{cursor:pointer;color:var(--accent)}
+details.tip p{margin:6px 0 0;line-height:1.7;background:#f6f9ff;border-left:3px solid var(--accent);padding:8px 10px;border-radius:0 6px 6px 0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button.btn{font:inherit;font-size:13px;padding:7px 13px;border:1px solid #bac7d6;border-radius:7px;background:#fff;cursor:pointer;color:var(--ink)}
+button.btn:hover{background:#edf4ff}
+button.btn:disabled{opacity:.4;cursor:default}
+button.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.toggle{display:flex;align-items:center;gap:5px;font-size:13px;color:#334458;cursor:pointer}
+.spacer{flex:1}
+#stats{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.stat{font-size:12px;padding:4px 10px;border-radius:6px;background:#f1f4f8}
+.stat b{font-size:14px;margin-left:3px}
+.stat.bad{background:#fee2e2;color:var(--ng)}
+.stat.good{background:#dcfce7;color:var(--ok)}
+#message{min-height:1.6em;margin:10px 0 0;line-height:1.6;font-size:13px}
+#message.warn{color:var(--ng)}
+#message.info{color:#1e4e8c}
+#message .step{display:block}
+#win{display:none;margin-top:12px;background:linear-gradient(90deg,#dcfce7,#ecfdf5);border:1px solid #86efac;border-radius:10px;padding:12px 14px;align-items:center;gap:14px;flex-wrap:wrap}
+#win.show{display:flex}
+#win strong{font-size:17px;color:var(--ok)}
+.sub{font-size:12px;color:var(--sub);margin:0 0 8px;line-height:1.6}
+.scroll{overflow-x:auto;padding-bottom:4px}
+table.tt{border-collapse:separate;border-spacing:2px;table-layout:fixed;width:100%;min-width:1150px}
+table.tt th{font-size:12px;color:#526278;font-weight:600}
+table.tt th.name{width:104px;text-align:left;padding-left:6px}
+table.tt th.tot{width:62px}
+table.tt th.day{background:#eef2f7;border-radius:5px;padding:4px 0;font-size:13px;color:#2c3e55}
+table.tt th.per{font-size:11px;padding:2px 0}
+table.tt th.per small{display:block;font-weight:400;color:#8a98ab;font-size:10px}
+table.tt th.focus{color:#a15c00;background:#fff1cc;border-radius:4px}
+.p0{border-left:3px solid #8ea0b6!important}
+.p2{border-left:2px dashed #c7d0dc!important}
+table.tt tbody th{text-align:left;padding:3px 6px;border-radius:6px;background:#f6f8fb;line-height:1.25}
+table.tt tbody th b{font-size:13px}
+table.tt tbody th small{display:block;font-weight:400;color:#6b7a8f;font-size:11px}
+table.tt tbody th.focus{background:#fff1cc}
+table.tt tbody th.markrow{background:#fee2e2;color:var(--ng)}
+td{height:54px;border:1px solid #e1e7ee;border-radius:5px;background:#fafbfd;text-align:center;vertical-align:middle;padding:2px;position:relative;font-size:13px}
+td.fcol{background:#fffaf0}
+td.frow{background:#fffdf6}
+td.fboth{background:#fff3d6}
+td.slot{cursor:pointer;user-select:none}
+td.slot:hover{outline:2px solid #9db6df}
+.pieces{display:flex;gap:2px;height:34px}
+.piece{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;border-radius:4px;font-weight:700;font-size:13px;cursor:grab;overflow:hidden;white-space:nowrap}
+.piece:active{cursor:grabbing}
+.cA{background:var(--A);color:var(--Ai)}.cB{background:var(--B);color:var(--Bi)}.cC{background:var(--C);color:var(--Ci)}.cD{background:var(--D);color:var(--Di)}
+.cAB{background:linear-gradient(135deg,var(--A) 50%,var(--B) 50%);color:#1f3b52}
+.piece.tt{background:repeating-linear-gradient(45deg,var(--A),var(--A) 5px,#c4dcfb 5px,#c4dcfb 10px);color:var(--Ai)}
+.piece.hr{font-size:12px}
+.piece.pick{outline:3px solid var(--accent);outline-offset:-3px}
+.piece.conflict{box-shadow:inset 0 0 0 2px #dc2626}
+.piece.locked{cursor:not-allowed;opacity:.85}
+.dash{color:#b6c1cf}
+.orig{display:block;font-size:9.5px;color:#8a6a3a;margin-top:1px;white-space:nowrap;overflow:hidden}
+td.vacated{background:#fff3e6!important;border:2px dashed #ea8a3a}
+td.changed{box-shadow:inset 0 0 0 2px #14b8a6}
+td.recent{border:2px solid var(--accent)}
+td.split{border:2px solid #dc2626!important;background:#fff5f5!important}
+#teachers td.split::after{content:"重複";position:absolute;top:-7px;right:-4px;background:#dc2626;color:#fff;font-size:9.5px;font-weight:700;padding:0 4px;border-radius:6px;line-height:15px;z-index:1}
+#groups td.split::after{content:"重複";position:absolute;top:-7px;right:-4px;background:#dc2626;color:#fff;font-size:9.5px;font-weight:700;padding:0 4px;border-radius:6px;line-height:15px;z-index:1}
+.dupnote{display:block;font-size:10px;font-weight:700;color:#b45309;margin-top:2px}
+th.dupgrow{animation:pulseDup 1.8s ease-in-out infinite}
+@keyframes pulseDup{0%,100%{background:#fff7ed}50%{background:#fed7aa}}
+body.noglow th.dupgrow{animation:none;background:#ffedd5}
+td.mark::before{content:"";position:absolute;inset:-1px;border:2px solid #f43f5e;border-radius:6px;pointer-events:none}
+td.hint{box-shadow:inset 0 0 0 3px #8b5cf6!important}
+td.cand-fill{background:#e8f8ee!important;outline:2px dashed #16a34a}
+td.cand-over{background:#f3f7fd!important;outline:1px dashed #94a3b8}
+td.cand-join{background:#eaf2ff!important;outline:2px dashed var(--accent)}
+td.cand-ng{opacity:.35;cursor:not-allowed}
+td.tot{font-weight:700;background:#f6f8fb;font-size:14px}
+td.tot small{display:block;font-weight:400;font-size:10px;color:#7a889b;letter-spacing:-.02em}
+td.empty{background:#fff1d6;color:#9a5a00;border:1px solid #e9a23b;font-weight:700;font-size:12px}
+.cpiece{flex:1;min-width:0;border-radius:4px;display:flex;flex-direction:column;justify-content:center;line-height:1.15;cursor:pointer;overflow:hidden}
+.cpiece b{font-size:12.5px}
+.cpiece small{font-size:10px;opacity:.85;white-space:nowrap}
+.cpiece.half{background:#fee2e2;color:var(--ng)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--sub);margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:18px;height:14px;border-radius:3px;border:1px solid #cbd5e1}
+#history{margin:0;padding-left:22px;max-height:160px;overflow:auto;font-size:13px;line-height:1.7;color:#334458}
+#history:empty::before{content:"まだ移動していません。";color:var(--sub);margin-left:-22px}
+details.rules summary{cursor:pointer;font-weight:700}
+details.rules ul{line-height:1.8;margin:8px 0 0;padding-left:20px;color:#334458}
+/* フローティング課題パネル */
+.fhead{display:none}
+.float.floating{position:fixed;z-index:60;width:480px;max-width:calc(100vw - 16px);max-height:calc(100vh - 110px);overflow:auto;margin:0;padding:0;box-shadow:0 12px 36px rgba(15,30,50,.28),0 2px 6px rgba(15,30,50,.12);border-color:#b8c6d8}
+.float .fhead{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;background:#1f2d3d;color:#fff;border-radius:11px 11px 0 0;user-select:none;position:sticky;top:0;z-index:2}
+.float.floating .fhead{cursor:move;touch-action:none}
+.float.min .fhead{border-radius:11px}
+.grip{opacity:.6;font-size:14px}
+.ftitle{font-weight:700;font-size:13px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fsum{font-size:12px;white-space:nowrap;display:flex;gap:4px}
+.fsum span{background:#2f4157;border-radius:10px;padding:1px 8px}
+.float.floating:not(.min) .fsum{display:none}
+.fsum .g{background:#15803d}.fsum .r{background:#b91c1c}
+.fbtn{border:0;background:#2f4157;color:#fff;width:26px;height:26px;border-radius:6px;cursor:pointer;font-size:13px;line-height:1;flex:none}
+.fbtn:hover{background:#41587a}
+#fdock{width:auto;min-width:26px;padding:0 7px;font-size:12px;font-weight:700}
+.fbtn.on{background:var(--accent)!important;color:#fff!important}
+#prog{cursor:pointer}
+.float .fbody{padding:14px 16px}
+.float.min .fbody{display:none}
+.float.floating .taskgrid{grid-template-columns:1fr;gap:10px}
+.float.floating #story{font-size:13px}
+.float:not(.floating) .fhead{background:#eef2f7;color:var(--ink)}
+.float:not(.floating) .fhead .fbtn{background:#dbe3ee;color:var(--ink)}
+.float:not(.floating) .fhead .fsum span{background:#dbe3ee;color:var(--ink)}
+.float:not(.floating) .fhead .fsum .g{background:#dcfce7;color:var(--ok)}.float:not(.floating) .fhead .fsum .r{background:#fee2e2;color:var(--ng)}
+.float:not(.floating){padding:0}
+/* 解消すべき箇所の発光 */
+.piece,.cpiece{position:relative}
+.glow::after,.glowA::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;animation:pulse 1.8s ease-in-out infinite}
+.glow::after{box-shadow:inset 0 0 0 2px #f43f5e,0 0 9px 2px rgba(244,63,94,.6);background:rgba(244,63,94,.2)}
+.glowA::after{box-shadow:inset 0 0 0 2px #f59e0b,0 0 9px 2px rgba(245,158,11,.6);background:rgba(245,158,11,.2)}
+@keyframes pulse{0%,100%{opacity:.08}50%{opacity:1}}
+td.empty.pulse{animation:pulseBg 1.8s ease-in-out infinite}
+@keyframes pulseBg{0%,100%{background:#fff4df}50%{background:#ffd28a}}
+th.glowrow{animation:pulseRow 1.8s ease-in-out infinite}
+@keyframes pulseRow{0%,100%{background:#fff1f2}50%{background:#fecdd3}}
+body.noglow .glow::after,body.noglow .glowA::after{animation:none;opacity:.55}
+body.noglow td.empty.pulse,body.noglow th.glowrow{animation:none}
+@media (prefers-reduced-motion:reduce){.glow::after,.glowA::after,td.empty.pulse,th.glowrow,th.dupgrow{animation:none;opacity:.6}}
+@media (max-width:820px){.taskgrid{grid-template-columns:1fr}.layout{padding:8px}}
+</style>
+</head>
+<body>
+<header>
+ <h1 title="月〜金×4限・教員8人・4クラス。矛盾のない時間割から始めて、授業を入れ替えながら実際の時間割業務で出てくる依頼に応えよう。">時間割交換パズル</h1>
+ <div class="htask">
+  <div class="taskhead"><span class="chip cat" id="cat"></span><span class="htitle" id="title"></span><span class="chip stars" id="stars"></span><span class="chip" id="est"></span><span class="chip done" id="best" hidden></span></div>
+  <div class="goal"><span class="todo">やること</span><span id="goal"></span></div>
+  <div class="finish"><span class="chip state" id="hstate"></span><span>そのうえで、どのクラスにも<b>空きコマ・重複がない</b>時間割に戻せばクリア</span></div>
+ </div>
+ <div class="hnav">
+  <span class="prog" id="prog"></span>
+  <button class="hbtn" id="hprev" title="前の課題">◀ 前へ</button>
+  <button class="hbtn primary" id="hnext" title="次の課題">次へ ▶</button>
+ </div>
+</header>
+<div class="layout">
+ <main>
+  <section class="panel float" id="taskpanel">
+   <div class="fhead" id="fhead" title="ドラッグで移動・ダブルクリックでたたむ">
+    <span class="grip">⠿</span><span class="ftitle" id="ftitle"></span><span class="fsum" id="fsum"></span>
+    <button class="fbtn" id="flist" title="課題一覧">☰</button>
+    <button class="fbtn" id="fdock" title="画面上部に固定／フローティングに切替">📌</button>
+    <button class="fbtn" id="fmin" title="たたむ／ひらく">▾</button>
+   </div>
+   <div class="fbody">
+   <div id="tasklist" hidden></div>
+   <div id="taskview">
+   <p id="story"></p>
+   <div class="taskgrid">
+    <div class="box"><h4>課題の条件</h4><ul id="conds"></ul></div>
+    <div class="box"><h4>時間割の基本ルール（最後に全部 0 にする）</h4><ul id="rules"></ul></div>
+   </div>
+   <details class="tip"><summary>実務のポイント</summary><p id="tip"></p></details>
+   <div class="toolbar">
+    <button class="btn" id="undo" title="Ctrl+Z">↶ 1手戻す</button>
+    <button class="btn" id="reset">最初から</button>
+    <button class="btn" id="hint">ヒント</button>
+    <button class="btn" id="play">解答例を再生</button>
+    <span class="spacer"></span>
+    <label class="toggle" id="pairwrap"><input type="checkbox" id="pair" checked> TT・合同はペアで移動</label>
+    <label class="toggle"><input type="checkbox" id="cand" checked> 移動先の候補を表示</label>
+    <label class="toggle"><input type="checkbox" id="glow" checked> 解消すべき箇所を光らせる</label>
+   </div>
+   <div id="stats"></div>
+   <div id="message" aria-live="polite"></div>
+   <div id="win"><strong id="wintext"></strong><span id="winsub" class="sub" style="margin:0"></span><span class="spacer"></span><button class="btn primary" id="next">次の課題へ →</button></div>
+   </div>
+   </div>
+  </section>
+
+  <section class="panel">
+   <h3>教員別時間割（操作する表）</h3>
+   <p class="sub">授業をドラッグ、またはクリックで選んでから移動先をクリック。移動は同じ先生の行の中だけで、曜日をまたいでも構いません。授業のあるコマに重ねると一時的に2授業になる（赤枠）ので、押し出された方を別のコマへ動かして解消します。</p>
+   <div class="scroll" id="teachers"></div>
+   <div class="legend">
+    <span><i class="sw cA"></i>A組</span><span><i class="sw cB"></i>B組</span><span><i class="sw cC"></i>C組</span><span><i class="sw cD"></i>D組</span>
+    <span><i class="sw" style="background:repeating-linear-gradient(45deg,#dbeafe,#dbeafe 4px,#c4dcfb 4px,#c4dcfb 8px)"></i>A·TT＝A組の数学TT（山田＋小林の2人で指導）</span>
+    <span><i class="sw cAB"></i>合同授業</span><span>〇学＝学活　🔒＝固定</span>
+    <span><i class="sw" style="background:#e8f8ee;border:2px dashed #16a34a"></i>移すと空きが埋まる</span>
+    <span><i class="sw" style="border:2px dashed #ea8a3a;background:#fff3e6"></i>移動で空いたコマ</span>
+    <span><i class="sw" style="box-shadow:inset 0 0 0 2px #14b8a6"></i>初期から変更</span>
+    <span><i class="sw" style="border:2px solid #f43f5e;box-shadow:0 0 6px #f43f5e"></i>課題の条件に違反（ピンクに点滅）</span>
+    <span><i class="sw" style="border:2px solid #f59e0b;box-shadow:0 0 6px #f59e0b"></i>空き・重複（オレンジに点滅）</span>
+    <span><i class="sw" style="box-shadow:inset 0 0 0 3px #8b5cf6"></i>ヒント箇所</span>
+    <span><i class="sw" style="background:#fff3d6"></i>課題に関係する先生・時間</span>
+   </div>
+  </section>
+
+  <section class="panel">
+   <h3>クラス別時間割（自動更新）</h3>
+   <p class="sub">各クラスは全20コマに必ず1つずつ授業が入っている必要があります。授業をクリックすると、教員別の表でその授業が選ばれます。</p>
+   <div class="scroll" id="groups"></div>
+  </section>
+
+  <section class="panel">
+   <h3>操作履歴</h3>
+   <ol id="history"></ol>
+  </section>
+
+  <details class="panel rules">
+   <summary>遊び方とルール</summary>
+   <ul>
+    <li>はじめの時間割は、空きも重複もない正しい時間割です。課題の条件を満たすように授業を入れ替えます。</li>
+    <li>授業は担当の先生の行の中でだけ動かせます（先生は変えられません）。曜日をまたぐ移動もできます。</li>
+    <li>先生・クラスとも、同じコマに一時的に2授業まで重ねられます。3授業以上は置けません。</li>
+    <li>TT（2人で指導）は2人の先生が同じコマにそろっている必要があります。合同授業は1人の先生が2クラスを同時に受け持ちます。</li>
+    <li>🔒の授業は固定コマで動かせません。</li>
+    <li>課題の条件がすべて✓、かつ基本ルールの数がすべて 0 になればクリアです。</li>
+    <li>ヒントと解答例は「初期状態から」の入れ替え手順です（A⇄B：指定の先生の行で2つのコマの授業を入れ替える）。解答例はほかにもあり得ます。</li>
+    <li>クリア記録はこのブラウザに保存されます。</li>
+   </ul>
+  </details>
+ </main>
+</div>
+<script>
+// ===== 時間割エンジン（ブラウザ・Node 共通） =====
+const DAYS=['月','火','水','木','金'],P=4,S=20,PERIOD_TIME=['8:50','9:50','13:00','14:00'];
+const TEACHERS=[
+ {name:'山田',subj:'数学',home:'A'},
+ {name:'小林',subj:'数学',home:'C'},
+ {name:'佐藤',subj:'英語',home:'B'},
+ {name:'加藤',subj:'英語',home:'D'},
+ {name:'鈴木',subj:'国語'},
+ {name:'高橋',subj:'理科'},
+ {name:'田中',subj:'社会'},
+ {name:'渡辺',subj:'体育'}];
+const T=TEACHERS.length,CLASSES=['A','B','C','D'],HOME={A:0,B:2,C:1,D:3};
+const JOINTS={
+ TT:{classes:['A'],teachers:[0,1],subj:'数学',label:'A·TT',full:'A組 数学TT',color:'A'},
+ GO:{classes:['A','B'],teachers:[7],subj:'体育',label:'AB合',full:'A・B組 合同体育',color:'AB'}};
+const day=s=>Math.floor(s/P),per=s=>s%P,slotName=s=>DAYS[day(s)]+(per(s)+1)+'限';
+const infoCache={};
+function info(t,code){
+ if(JOINTS[code])return JOINTS[code];
+ const k=t+':'+code;if(infoCache[k])return infoCache[k];
+ let r;
+ if(code.length===2&&code[1]==='学')r={classes:[code[0]],teachers:[t],subj:'学活',label:code[0]+'学',full:code[0]+'組 学活',color:code[0]};
+ else r={classes:[code],teachers:[t],subj:TEACHERS[t].subj,label:code,full:code+'組 '+TEACHERS[t].subj,color:code};
+ return infoCache[k]=r}
+const isJoint=code=>!!JOINTS[code]&&JOINTS[code].teachers.length>1;
+// クラス c がスロット s に受けている授業（共同授業は1つとして数える）
+function classAt(b,c,s){const out=[],seen=new Set();
+ for(let t=0;t<T;t++)for(const code of b[t][s]){const f=info(t,code);if(!f.classes.includes(c))continue;
+  const key=isJoint(code)?code:t+':'+code;if(seen.has(key))continue;seen.add(key);out.push({t,code,subj:f.subj,f})}
+ return out}
+function jointMismatch(b,s){const r=[];for(const code in JOINTS){const j=JOINTS[code];if(j.teachers.length<2)continue;
+ const n=j.teachers.filter(t=>b[t][s].includes(code)).length;if(n&&n<j.teachers.length)r.push(code)}return r}
+function stats(b){let gaps=0,cover=0,tover=0,jmis=0;
+ for(let s=0;s<S;s++){for(const c of CLASSES){const n=classAt(b,c,s).length;if(!n)gaps++;if(n>1)cover++}
+  for(let t=0;t<T;t++)if(b[t][s].length>1)tover++;if(jointMismatch(b,s).length)jmis++}
+ return {gaps,cover,tover,jmis,ok:!gaps&&!cover&&!tover&&!jmis}}
+const tLoad=(b,t,d)=>{let n=0;for(let p=0;p<P;p++)n+=b[t][d*P+p].length;return n};
+const tDays=(b,t)=>{let n=0;for(let d=0;d<5;d++)if(tLoad(b,t,d))n++;return n};
+const subjSlots=(b,c,subj)=>{const r=[];for(let s=0;s<S;s++)if(classAt(b,c,s).some(e=>e.subj===subj))r.push(s);return r};
+const range=(a,n)=>Array.from({length:n},(_,i)=>a+i);
+const daySlots=d=>range(d*P,P),periodSlots=p=>range(0,5).map(d=>d*P+p);
+
+// ===== 条件（戻り値 {v:違反数, m:違反箇所} ） =====
+const C={
+ free:(t,slots)=>b=>{const m=[];for(const s of slots)if(b[t][s].length)m.push({t,s});return{v:m.length,m}},
+ daysMax:(t,k)=>b=>{const n=tDays(b,t);return{v:Math.max(0,n-k),m:n>k?[{t}]:[],now:n+'日'}},
+ dayMax:(t,k)=>b=>{let v=0,m=[];for(let d=0;d<5;d++){const n=tLoad(b,t,d);if(n>k){v+=n-k;daySlots(d).forEach(s=>{if(b[t][s].length)m.push({t,s})})}}return{v,m}},
+ subjPeriods:(c,subj,ps)=>b=>{const m=subjSlots(b,c,subj).filter(s=>!ps.includes(per(s))).map(s=>({c,s,subj}));return{v:m.length,m}},
+ subjPerDay:(c,subj,k)=>b=>{const sl=subjSlots(b,c,subj);let v=0,m=[];for(let d=0;d<5;d++){const x=sl.filter(s=>day(s)===d);if(x.length>k){v+=x.length-k;x.forEach(s=>m.push({c,s,subj}))}}return{v,m}},
+ spread:(c,subj,k)=>b=>{const n=new Set(subjSlots(b,c,subj).map(day)).size;return{v:Math.max(0,k-n),m:[],now:n+'日'}},
+ adjacent:(c,subj)=>b=>{const sl=new Set(subjSlots(b,c,subj));for(const s of sl)if(per(s)<P-1&&sl.has(s+1))return{v:0,m:[]};return{v:1,m:[...sl].map(s=>({c,s,subj}))}},
+ noAdjacent:(c,subj)=>b=>{const sl=new Set(subjSlots(b,c,subj));let v=0,m=[];for(const s of sl)if(per(s)<P-1&&sl.has(s+1)){v++;m.push({c,s,subj},{c,s:s+1,subj})}return{v,m}},
+ allNotPeriod:(subj,p)=>b=>{const m=[];for(const c of CLASSES)for(const s of periodSlots(p))if(classAt(b,c,s).some(e=>e.subj===subj))m.push({c,s,subj});return{v:m.length,m}},
+ noDouble:()=>b=>{let v=0,m=[];for(const c of CLASSES){const cnt={};for(let s=0;s<S;s++)for(const e of classAt(b,c,s)){if(e.subj==='学活')continue;const k=e.subj+day(s);(cnt[k]=cnt[k]||[]).push([s,e.subj])}
+  for(const k in cnt)if(cnt[k].length>1){v+=cnt[k].length-1;cnt[k].forEach(([s,subj])=>m.push({c,s,subj}))}}return{v,m}},
+ jointIn:(code,slots)=>b=>{const j=JOINTS[code];const ok=slots.some(s=>j.teachers.every(t=>b[t][s].includes(code)));
+  const m=[];if(!ok)for(let s=0;s<S;s++)for(const t of j.teachers)if(b[t][s].includes(code))m.push({t,s});return{v:ok?0:1,m}},
+ allFree:(ts,s)=>b=>{const m=ts.filter(t=>b[t][s].length).map(t=>({t,s}));return{v:m.length,m}},
+};
+const HR=[0,2,1,3],FRI=daySlots(4),MATH=[0,1];
+const FIX_HR=[{t:0,code:'A学',s:19},{t:2,code:'B学',s:19},{t:1,code:'C学',s:19},{t:3,code:'D学',s:19}];
+
+// ===== 課題 =====
+const TASKS=[
+// 振替・出張
+{id:'s1',cat:'振替・出張',k:1,title:'鈴木先生の月曜1限を空ける',story:'鈴木先生（国語）から「来週月曜は通院してから出勤したい」と申し出。月曜1限の授業を別の時間へ振り替えます。',tip:'1コマだけの振替でも、相手側の先生の授業も動きます。「誰と入れ替えるか」を探すのが振替業務の基本です。',conds:[['鈴木先生の月曜1限が空き',C.free(4,[0])]],focus:{t:[4],s:[0]}},
+{id:'s2',cat:'振替・出張',k:2,title:'高橋先生の金曜を終日出張にする',story:'高橋先生（理科）が金曜日に県の研修会へ出張。金曜の理科をすべて月〜木へ移します。',tip:'出張は「その日の授業をすべて他の日に寄せる」作業です。移した先で別の先生の授業がはみ出していないかを確認します。',conds:[['高橋先生の金曜の授業 0コマ',C.free(5,FRI)]],focus:{t:[5],s:FRI}},
+{id:'s3',cat:'振替・出張',k:2,title:'田中先生の水曜午後を研修で空ける',story:'田中先生（社会）は水曜午後に校外研修。水曜3・4限を空けてください。',tip:'午後だけの不在は、同じ曜日の午前と入れ替えられることもあります。曜日をまたがずに済むか先に考えましょう。',conds:[['田中先生の水曜3・4限が空き',C.free(6,[10,11])]],focus:{t:[6],s:[10,11]}},
+{id:'s4',cat:'振替・出張',k:3,title:'佐藤先生の1限をなくす（朝の送迎）',story:'佐藤先生（英語）は子どもの保育園送迎のため、当面は毎日1限に授業を持たない勤務にします。',tip:'育児・介護などの事情で「毎朝1限なし」といった配慮は実際によくあります。複数の曜日にわたるので一手ずつ整理しましょう。',conds:[['佐藤先生の1限（月〜金）が空き',C.free(2,periodSlots(0))]],focus:{t:[2],s:periodSlots(0)}},
+// 勤務形態
+{id:'w1',cat:'勤務形態',k:2,title:'渡辺先生（非常勤）を週3日勤務にする',story:'体育の渡辺先生は非常勤講師で、勤務は週3日の契約。授業のある日を3日以内にまとめます。',tip:'非常勤講師の勤務日は契約で決まります。時間割は非常勤の先生から先に組むのが定石です。',conds:[['渡辺先生の勤務日 3日以内',C.daysMax(7,3)]],focus:{t:[7]}},
+{id:'w2',cat:'勤務形態',k:2,title:'加藤先生（時短勤務）の4限をなくす',story:'加藤先生（英語）は時短勤務になり、毎日3限まで（14時前）の授業担当になりました。',tip:'部分休業・時短勤務の先生は「何限まで」という形で制約が入ります。',conds:[['加藤先生の4限（月〜金）が空き',C.free(3,periodSlots(3))]],focus:{t:[3],s:periodSlots(3)}},
+{id:'w3',cat:'勤務形態',k:2,title:'山田先生に研究日をつくる',story:'山田先生（数学）が大学院の授業に通うため、授業のない「研究日」を1日つくります。',tip:'研修日・研究日は「どの曜日でもよいので丸1日空ける」という条件。どの曜日を空けると手数が少ないかを見極めます。',conds:[['山田先生の勤務日 4日以内',C.daysMax(0,4)]],focus:{t:[0]}},
+{id:'w4',cat:'勤務形態',k:2,title:'鈴木先生の1日の授業を3コマまでにする',story:'週12コマを持つ鈴木先生（国語）から「4コマ続く日は添削の時間がとれない」と相談がありました。',tip:'持ちコマ数が多い先生は、1日の上限をそろえて負担を平らにするのが実務の配慮です。',conds:[['鈴木先生の1日の授業 3コマ以内',C.dayMax(4,3)]],focus:{t:[4]}},
+// 教育課程
+{id:'e1',cat:'教育課程',k:1,title:'B組の国語を1日1コマまでにする',story:'B組の国語が同じ日に2コマ入っている日があります。保護者から「同じ教科が続く」との声。',tip:'週3コマ程度の教科は、なるべく別々の日に置くのが基本です。',conds:[['B組の国語 1日1コマ以内',C.subjPerDay('B','国語',1)]],focus:{c:['B']}},
+{id:'e2',cat:'教育課程',k:2,title:'A組の数学をすべて午前に置く',story:'A組は午後に集中力が落ちる傾向があるため、数学をすべて1・2限に置く方針になりました。',tip:'主要教科を午前に置く、という学年方針はよく見られます。',conds:[['A組の数学がすべて1・2限',C.subjPeriods('A','数学',[0,1])]],focus:{c:['A'],s:[...periodSlots(2),...periodSlots(3)]}},
+{id:'e3',cat:'教育課程',k:2,title:'体育を1限に置かない',story:'冬場は朝の気温が低く、1限の体育はけがが心配。全クラスで体育を1限から外します。',tip:'体育は「1限を避ける」「給食直後を避ける」など、時間帯の配慮が多い教科です。',conds:[['全クラスの体育が1限にない',C.allNotPeriod('体育',0)]],focus:{t:[7],s:periodSlots(0)}},
+{id:'e4',cat:'教育課程',k:2,title:'D組の理科を2時間続きにする',story:'D組で2時間かかる実験を行います。同じ日に理科を2コマ連続で置いてください。',tip:'実験・実習・調理など、2時間続きの「連続授業」が必要な教科があります。',conds:[['D組の理科に2時間続きが1つ以上',C.adjacent('D','理科')]],focus:{c:['D'],t:[5]}},
+{id:'e5',cat:'教育課程',k:2,title:'C組の英語を4日以上に分散する',story:'C組の英語（週4コマ）が偏っています。毎日少しずつ触れられるよう、4日以上に散らします。',tip:'語学や数学は「間隔をあけずに少しずつ」が効果的とされ、分散が好まれます。',conds:[['C組の英語がある曜日 4日以上',C.spread('C','英語',4)]],focus:{c:['C'],t:[3]}},
+{id:'e6',cat:'教育課程',k:3,title:'全クラスで同じ教科を1日1コマまでにする',story:'時間割の総点検。どのクラスでも、同じ教科が同じ日に2コマ入らないようにします（学活を除く）。',tip:'全体の点検は違反箇所（赤い枠）を手がかりに。1か所を直すと別の場所に重なりが出ることもあります。',conds:[['同じ日に同じ教科 2コマ以上 なし',C.noDouble()]],focus:{}},
+// 会議
+{id:'m1',cat:'会議・打合せ',k:2,title:'数学科会の時間をつくる',story:'毎週の数学科会を金曜3限に設定したい。山田先生と小林先生を同時に空けてください。',tip:'教科会・学年会などの会議時間は、出席者全員の空きを同じコマにそろえる必要があります。',conds:[['山田・小林先生が金曜3限に空き',C.allFree(MATH,18)]],focus:{t:MATH,s:[18]}},
+{id:'m2',cat:'会議・打合せ',k:3,title:'学年会の時間をつくる',story:'担任4人（山田・小林・佐藤・加藤）が集まる学年会を水曜4限に設定します。',tip:'担任全員が空くと、そのコマは担任以外の先生だけで4クラス分を受け持つことになります。',conds:[['担任4人が水曜4限に空き',C.allFree(HR,11)]],focus:{t:HR,s:[11]}},
+// TT・合同
+{id:'j1',cat:'TT・合同',k:1,variant:'tt',title:'A組の数学TTを木曜2限へ移す',story:'A組の数学1コマは山田先生と小林先生のTT（2人で指導）。小林先生の都合で木曜2限へ移します。',tip:'TTは2人の先生の空きが同時にそろうコマにしか置けません。「ペアで移動」をオフにすると片方ずつ動かせます。',conds:[['A組の数学TTが木曜2限（山田・小林とも）',C.jointIn('TT',[13])]],focus:{t:MATH,s:[13]}},
+{id:'j2',cat:'TT・合同',k:1,variant:'go',title:'A・B組の合同体育を火曜午後へ',story:'A組とB組の体育1コマは合同授業。体育館の割り当ての都合で、火曜の3限か4限に移します。',tip:'合同授業は1人の先生が2クラスを受け持つため、両方のクラスが同じコマで空いていないと置けません。',conds:[['合同体育が火曜3・4限',C.jointIn('GO',[6,7])]],focus:{t:[7],s:[6,7]}},
+// 固定コマ
+{id:'f1',cat:'固定コマ',k:2,fixed:FIX_HR,title:'学活を動かさずに鈴木先生の金曜を空ける',story:'学活は全クラス金曜4限で固定（🔒）。この固定を崩さずに、鈴木先生（国語）の金曜日を空けます。',tip:'全校で動かせないコマ（学活・総合・行事など）を先に固定し、残りを組むのが一般的な手順です。',conds:[['鈴木先生の金曜の授業 0コマ',C.free(4,FRI)]],focus:{t:[4],s:FRI}},
+// 複合
+{id:'x1',cat:'複合',k:3,title:'高橋先生の出張と理科の連続授業',story:'高橋先生（理科）は金曜に出張。さらに、D組の実験のために月〜木のどこかで理科の2時間続きが必要です。',tip:'条件が2つあるときは、片方を満たす手がもう片方を壊さないかを確かめながら進めます。',conds:[['高橋先生の金曜の授業 0コマ',C.free(5,FRI)],['D組の理科に2時間続き',C.adjacent('D','理科')]],focus:{t:[5],c:['D'],s:FRI}},
+{id:'x2',cat:'複合',k:3,title:'非常勤の勤務日と体育の時間帯',story:'渡辺先生（非常勤・体育）の勤務を週3日にまとめ、あわせて体育を1限から外します。',tip:'勤務日をまとめると1日の授業が増え、1限に置かざるを得なくなりがち。両立できる配置を探します。',conds:[['渡辺先生の勤務日 3日以内',C.daysMax(7,3)],['体育が1限にない',C.allNotPeriod('体育',0)]],focus:{t:[7],s:periodSlots(0)}},
+{id:'x3',cat:'複合',k:3,title:'数学科会と数学の午前配置',story:'数学科会（金曜3限・山田＋小林）を確保し、A組の数学はすべて午前に置きます。',tip:'午後に数学を置けない分、山田先生の午前が詰まります。科会のコマとの両立がポイントです。',conds:[['山田・小林先生が金曜3限に空き',C.allFree(MATH,18)],['A組の数学がすべて1・2限',C.subjPeriods('A','数学',[0,1])]],focus:{t:MATH,c:['A'],s:[18]}},
+{id:'x4',cat:'複合',k:3,variant:'tt',title:'A組の数学TTの移動と小林先生の出張',story:'小林先生が金曜に出張。A組の数学TT（山田＋小林）は木曜2限へ移します。',tip:'TTを動かすと2人分の行が同時に変わります。出張日の授業を寄せる先とぶつからないように。',conds:[['A組の数学TTが木曜2限（山田・小林とも）',C.jointIn('TT',[13])],['小林先生の金曜の授業 0コマ',C.free(1,FRI)]],focus:{t:MATH,s:[13,...FRI]}},
+{id:'x5',cat:'複合',k:3,variant:'go',title:'合同体育と学年会',story:'A・B組の合同体育を火曜午後へ移し、さらに担任4人の学年会を水曜4限に確保します。',tip:'学年会のコマは担任以外の先生（国語・理科・社会・体育）だけで4クラスを受け持ちます。',conds:[['合同体育が火曜3・4限',C.jointIn('GO',[6,7])],['担任4人が水曜4限に空き',C.allFree(HR,11)]],focus:{t:[...HR,7],s:[6,7,11]}},
+];
+const GOALS={"s1": "鈴木先生（国語）の<b>月曜1限</b>の授業を別のコマへ移して、月曜1限を空ける", "s2": "高橋先生（理科）の<b>金曜の授業をすべて</b>月〜木のどこかへ移す", "s3": "田中先生（社会）の<b>水曜3限・4限</b>の授業を別のコマへ移して、2コマとも空ける", "s4": "佐藤先生（英語）の<b>月〜金の1限</b>の授業をすべて2〜4限へ移す", "w1": "渡辺先生（体育）の授業を<b>週3日以内</b>にまとめ、授業のない日を2日つくる", "w2": "加藤先生（英語）の<b>4限</b>の授業をすべて1〜3限へ移す", "w3": "山田先生（数学）の授業を4日に寄せて、<b>授業のない日を1日</b>つくる", "w4": "鈴木先生（国語）が<b>1日4コマ</b>授業する日をなくす（どの日も3コマまで）", "e1": "<b>B組の国語</b>が同じ日に2コマある日をなくす（1日1コマまで）", "e2": "<b>A組の数学</b>4コマをすべて<b>1限か2限</b>に置く", "e3": "どのクラスも<b>体育を1限に置かない</b>（1限の体育を2〜4限へ移す）", "e4": "<b>D組の理科</b>を同じ日に<b>2コマ連続</b>（例：2限と3限）で置く", "e5": "<b>C組の英語</b>4コマを<b>4つ以上の曜日</b>に散らす", "e6": "どのクラスでも、<b>同じ教科が同じ日に2コマ</b>ある状態をなくす（学活は除く）", "m1": "山田先生と小林先生（数学）の<b>金曜3限</b>を2人とも空ける", "m2": "担任4人（山田・小林・佐藤・加藤）の<b>水曜4限</b>を全員空ける", "j1": "<b>A組の数学TT</b>（山田＋小林）を<b>木曜2限</b>へ移す", "j2": "<b>A・B組の合同体育</b>（渡辺）を<b>火曜3限か4限</b>へ移す", "f1": "🔒学活（金曜4限）は動かさずに、鈴木先生（国語）の<b>金曜の授業をすべて</b>月〜木へ移す", "x1": "① 高橋先生（理科）の<b>金曜の授業をすべて</b>月〜木へ移す　② <b>D組の理科</b>を同じ日に<b>2コマ連続</b>で置く", "x2": "① 渡辺先生（体育）の授業を<b>週3日以内</b>にまとめる　② どのクラスも<b>体育を1限に置かない</b>", "x3": "① 山田・小林先生の<b>金曜3限</b>を2人とも空ける　② <b>A組の数学</b>をすべて<b>1限か2限</b>に置く", "x4": "① <b>A組の数学TT</b>（山田＋小林）を<b>木曜2限</b>へ移す　② 小林先生の<b>金曜の授業をすべて</b>月〜木へ移す", "x5": "① <b>A・B組の合同体育</b>を<b>火曜3限か4限</b>へ移す　② 担任4人の<b>水曜4限</b>を全員空ける"};
+TASKS.forEach(tk=>tk.goal=GOALS[tk.id]);
+TASKS.forEach(tk=>tk.conds=tk.conds.map(([label,fn])=>({label,fn})));
+function evalTask(tk,b){return tk.conds.map(c=>({label:c.label,...c.fn(b)}))}
+function score(tk,b){return tk.conds.reduce((a,c)=>a+c.fn(b).v,0)}
+function lockSet(tk){return new Set((tk.fixed||[]).map(f=>f.t+':'+f.code))}
+
+// ===== 盤面操作 =====
+const cloneB=b=>b.map(r=>r.map(c=>c.slice()));
+function applySwap(b,[x,y,ts]){const n=cloneB(b);for(const t of ts){const a=n[t][x];n[t][x]=n[t][y];n[t][y]=a}return n}
+// Kempe 連鎖：x,y の入れ替えに巻き込まれる教員集合
+function closure(b,x,y,t0){const inS=new Array(T).fill(false),L=[t0];inS[t0]=true;
+ for(let it=0;it<20;it++){let added=false;
+  for(const t of L.slice())for(const code of [...b[t][x],...b[t][y]])for(const u of info(t,code).teachers)if(!inS[u]){inS[u]=true;L.push(u);added=true}
+  if(added)continue;let bad=false;
+  for(const c of CLASSES)for(const [z,o] of [[x,y],[y,x]]){const ents=[],seen=new Set();
+   for(let t=0;t<T;t++){const cell=inS[t]?b[t][o]:b[t][z];for(const code of cell){const f=info(t,code);if(!f.classes.includes(c))continue;const key=isJoint(code)?code:t+':'+code;if(seen.has(key))continue;seen.add(key);ents.push(t)}}
+   if(ents.length!==1)bad=true;if(ents.length>1)for(const t of ents)if(!inS[t]){inS[t]=true;L.push(t);added=true}}
+  if(!bad)return L.sort((a,b)=>a-b);if(!added)return null}
+ return null}
+function chains(b,locks){const out=[],seen=new Set();
+ for(let x=0;x<S;x++)for(let y=x+1;y<S;y++){const cov=new Array(T).fill(false);for(let t=0;t<T;t++){
+  if((!b[t][x].length&&!b[t][y].length))continue;
+  const ts=closure(b,x,y,t);if(!ts)continue;const key=x+','+y+','+ts.join('');if(seen.has(key))continue;seen.add(key);
+  if(ts.every(u=>b[u][x].join()===b[u][y].join()))continue;
+  if(locks&&locks.size&&ts.some(u=>[...b[u][x],...b[u][y]].some(code=>locks.has(u+':'+code))))continue;
+  out.push([x,y,ts])}}
+ return out}
+function randomChain(b,locks){for(let k=0;k<200;k++){const x=Math.floor(Math.random()*S),y=Math.floor(Math.random()*S),t=Math.floor(Math.random()*T);
+ if(x===y||(!b[t][x].length&&!b[t][y].length))continue;const ts=closure(b,x,y,t);if(!ts)continue;
+ if(ts.every(u=>b[u][x].join()===b[u][y].join()))continue;
+ if(locks&&locks.size&&ts.some(u=>[...b[u][x],...b[u][y]].some(code=>locks.has(u+':'+code))))continue;return[Math.min(x,y),Math.max(x,y),ts]}return null}
+if(typeof module!=='undefined')module.exports={DAYS,P,S,TEACHERS,T,CLASSES,HOME,JOINTS,info,isJoint,classAt,stats,TASKS,evalTask,score,lockSet,cloneB,applySwap,chains,randomChain,slotName};
+
+const PUZ={"s1":{"board":[[[],[],[],[],[],["B"],["A"],[],[],[],["A"],["B"],["A"],["A学"],[],["B"],["B"],[],[],["A"]],[[],[],["D"],[],[],["C学"],["D"],[],[],[],["C"],[],["D"],["D"],["C"],[],["C"],[],[],["C"]],[["B"],[],["A"],["B学"],[],[],["B"],["A"],[],["A"],[],[],[],[],["B"],["A"],[],["B"],[],[]],[[],["D"],[],[],["D"],["D"],["C"],[],["D"],["C"],[],[],[],["C"],[],["D学"],[],[],["C"],[]],[["A"],["C"],[],["A"],["C"],[],[],["D"],["C"],["B"],["D"],[],[],["B"],["D"],[],["A"],[],["B"],[]],[[],["A"],["B"],["C"],["B"],[],[],["C"],["A"],[],["B"],["D"],["C"],[],[],[],[],["A"],["D"],["D"]],[["D"],["B"],["C"],[],["A"],[],[],["B"],[],["D"],[],["C"],["B"],[],["A"],[],["D"],["C"],["A"],[]],[["C"],[],[],["D"],[],["A"],[],[],["B"],[],[],["A"],[],[],[],["C"],[],["D"],[],["B"]]],"sol":[[0,19,[0,4]]]},"s2":{"board":[[["A"],[],[],[],[],[],[],["B"],["B"],[],["A"],["A学"],[],["B"],["A"],[],[],["A"],["B"],[]],[["C"],["C"],[],[],["D"],["D"],[],[],["C"],[],[],[],["C学"],["D"],[],[],["C"],[],["D"],[]],[[],["A"],["B"],["A"],[],[],[],["A"],[],[],[],["B"],[],[],["B学"],["B"],[],["B"],[],["A"]],[[],[],["C"],["D"],[],[],["D"],[],["D学"],["C"],[],["D"],["D"],[],[],[],[],[],["C"],["C"]],[[],[],["D"],["B"],["A"],["B"],["C"],["D"],[],[],["D"],["C"],["B"],["A"],[],[],["A"],["C"],[],[]],[["D"],["B"],["A"],["C"],["C"],["A"],["B"],[],[],["B"],[],[],[],[],["C"],["D"],["D"],[],["A"],[]],[[],["D"],[],[],["B"],[],["A"],["C"],["A"],["D"],["C"],[],["A"],[],[],["C"],["B"],["D"],[],["B"]],[["B"],[],[],[],[],["C"],[],[],[],["A"],["B"],[],[],["C"],["D"],["A"],[],[],[],["D"]]],"sol":[[8,18,[5,6]],[7,16,[2,4,5]]]},"s3":{"board":[[["A"],[],[],[],[],[],["B"],[],["A"],[],["A"],["B"],["B"],["B"],[],[],[],[],["A"],["A学"]],[["C"],["D"],[],[],["C"],[],[],["C"],["D"],[],[],["D"],["C学"],[],[],[],[],[],["D"],["C"]],[[],["A"],["B学"],[],["A"],["A"],[],[],["B"],[],["B"],[],[],[],["A"],["B"],["B"],[],[],[]],[[],[],["C"],["C"],[],["D"],[],["D"],[],["C"],[],[],[],[],["C"],["D学"],["D"],[],[],["D"]],[[],["C"],["D"],[],[],["B"],["C"],["B"],[],["A"],["D"],[],[],["C"],["D"],["A"],["A"],["B"],[],[]],[["D"],[],[],["B"],["D"],[],["D"],["A"],[],["B"],[],["C"],["A"],[],["B"],[],["C"],["A"],["C"],[]],[["B"],["B"],["A"],["D"],[],[],[],[],["C"],["D"],["C"],["A"],[],["A"],[],["C"],[],["D"],[],["B"]],[[],[],[],["A"],["B"],["C"],["A"],[],[],[],[],[],["D"],["D"],[],[],[],["C"],["B"],[]]],"sol":[[10,16,[5,6]],[7,11,[1,3,5,6]]]},"s4":{"board":[[[],[],[],["B"],[],["B"],[],["A"],["A"],[],["A学"],[],["A"],["A"],[],["B"],[],[],["B"],[]],[["C"],["C学"],["D"],[],[],[],["D"],[],[],[],["C"],["D"],[],["C"],[],[],[],["D"],[],["C"]],[[],["A"],["A"],[],["A"],[],[],[],["B"],["B学"],[],[],[],["B"],[],[],["A"],["B"],[],["B"]],[[],[],["C"],["C"],["D学"],[],[],["D"],["D"],[],[],[],[],[],[],["C"],["D"],["C"],["D"],[]],[[],["D"],["B"],[],[],["C"],["A"],["B"],[],["C"],["D"],["A"],["D"],[],["B"],[],["C"],[],[],["A"]],[["B"],[],[],["D"],["B"],[],["C"],[],[],["A"],[],["C"],["B"],["D"],["D"],["A"],[],["A"],["C"],[]],[["A"],["B"],[],[],["C"],["D"],["B"],[],["C"],[],[],["B"],["C"],[],["A"],["D"],[],[],["A"],["D"]],[["D"],[],[],["A"],[],["A"],[],["C"],[],["D"],["B"],[],[],[],["C"],[],["B"],[],[],[]]],"sol":[[8,14,[2,4]],[6,16,[2,4,5]],[4,15,[0,2,5]]]},"w1":{"board":[[[],[],["B"],["A"],["A学"],["A"],["A"],["B"],[],[],["B"],["A"],[],[],[],[],["B"],[],[],[]],[[],[],[],[],["C"],[],["C学"],[],["D"],["D"],[],["C"],["D"],[],[],["C"],[],[],["D"],["C"]],[["B"],["B"],[],[],[],[],[],[],[],["B"],["A"],[],["B学"],["B"],["A"],[],[],["A"],["A"],[]],[["C"],["D"],[],[],[],[],[],["D"],["C"],[],[],[],[],[],["D学"],["D"],["D"],["C"],["C"],[]],[["A"],[],[],["D"],[],["D"],["B"],["C"],["B"],["C"],[],[],["A"],["D"],[],[],["C"],["B"],[],["A"]],[[],["A"],["C"],["C"],["D"],["B"],[],["A"],["A"],[],["D"],[],[],[],["C"],["B"],[],["D"],[],["B"]],[[],["C"],["A"],[],["B"],[],["D"],[],[],[],["C"],["D"],["C"],["A"],["B"],["A"],[],[],["B"],["D"]],[["D"],[],["D"],["B"],[],["C"],[],[],[],["A"],[],["B"],[],["C"],[],[],["A"],[],[],[]]],"sol":[[5,8,[3,7]],[15,16,[6,7]]]},"w2":{"board":[[[],[],["B"],[],[],[],[],[],["A"],["A"],["B"],[],["A学"],["A"],[],["B"],[],[],["B"],["A"]],[["C"],[],["D"],[],[],["C"],[],[],["D"],["C"],[],["C学"],[],[],[],["D"],[],[],["C"],["D"]],[["B"],["B"],["A"],[],["A"],[],["A"],[],[],["B"],[],[],[],["B学"],[],[],["A"],["B"],[],[]],[["D"],["C"],[],["D学"],[],[],["D"],["D"],[],[],[],[],["C"],[],["D"],[],["C"],["C"],[],[]],[["A"],[],["C"],[],["B"],["A"],[],[],["B"],[],["C"],["B"],["D"],["C"],["A"],[],[],["D"],["D"],[]],[[],["D"],[],["A"],[],["B"],["C"],["C"],["C"],[],["D"],[],[],[],["B"],["A"],["D"],["A"],[],["B"]],[[],["A"],[],["C"],["C"],["D"],[],["B"],[],[],["A"],["D"],["B"],["D"],["C"],[],["B"],[],["A"],[]],[[],[],[],["B"],["D"],[],["B"],["A"],[],["D"],[],["A"],[],[],[],["C"],[],[],[],["C"]]],"sol":[[3,18,[3,4]],[7,8,[1,3]]]},"w3":{"board":[[["A"],["B"],[],["A"],[],[],[],["B"],[],[],["A学"],[],[],[],["A"],["B"],["A"],["B"],[],[]],[[],["C学"],["C"],["D"],[],[],[],["C"],["D"],["D"],[],[],["C"],["C"],[],[],[],[],["D"],[]],[[],[],[],[],["B"],["B"],["A"],[],[],["A"],[],[],["B学"],["A"],["B"],[],[],["A"],["B"],[]],[[],["D"],["D"],[],[],[],["C"],[],[],[],["D"],["C"],[],[],["C"],[],["D学"],["D"],[],["C"]],[["D"],[],[],[],["C"],["D"],["B"],[],["A"],[],["B"],["A"],["A"],[],["D"],["C"],["C"],[],[],["B"]],[[],[],[],["B"],["D"],["A"],[],["A"],["C"],["B"],["C"],["D"],[],[],[],["D"],["B"],["C"],[],["A"]],[["B"],[],["A"],[],["A"],["C"],["D"],["D"],["B"],["C"],[],["B"],[],["D"],[],["A"],[],[],["C"],[]],[["C"],["A"],["B"],["C"],[],[],[],[],[],[],[],[],["D"],["B"],[],[],[],[],["A"],["D"]]],"sol":[[7,12,[0,2]]]},"w4":{"board":[[[],[],["A学"],["B"],["A"],["A"],["B"],["B"],["A"],[],[],[],["B"],[],[],["A"],[],[],[],[]],[[],["D"],[],[],[],["C"],["C"],["C"],["D"],[],[],[],["C学"],["D"],["C"],[],["D"],[],[],[]],[["A"],["B"],["B"],[],[],[],["A"],[],[],["B学"],[],[],[],["A"],["B"],[],["A"],["B"],[],[]],[[],[],["C"],["D"],[],["D学"],["D"],[],[],[],["C"],[],[],[],["D"],["C"],[],["C"],["D"],[]],[["C"],[],[],[],["D"],[],[],["D"],["B"],["A"],["A"],["D"],[],["C"],[],[],["B"],["A"],["B"],["C"]],[["B"],["A"],["D"],["C"],["C"],[],[],["A"],[],["D"],["B"],["C"],[],[],[],[],[],["D"],["A"],["B"]],[["D"],["C"],[],["A"],["B"],[],[],[],["C"],[],["D"],["B"],["D"],[],["A"],["B"],[],[],["C"],["A"]],[[],[],[],[],[],["B"],[],[],[],["C"],[],["A"],["A"],["B"],[],["D"],["C"],[],[],["D"]]],"sol":[[2,9,[0,4]],[15,16,[4,6]]]},"e1":{"board":[[["A学"],["B"],[],[],["A"],[],["B"],[],["A"],["A"],[],[],["B"],[],[],[],[],[],["A"],["B"]],[["D"],[],[],[],[],["C"],["D"],[],[],["D"],[],["C"],[],[],[],["D"],["C学"],["C"],["C"],[]],[["B"],["A"],["B"],["A"],[],["B"],["A"],[],["B"],[],[],[],["A"],[],["B学"],[],[],[],[],[]],[[],[],[],["D"],[],[],[],["C"],[],["C"],[],["D"],["C"],["D学"],["D"],[],[],["D"],[],["C"]],[["C"],[],["D"],[],["C"],["A"],[],["D"],[],[],["B"],["A"],[],[],[],["C"],["A"],["B"],["B"],["D"]],[[],["C"],["C"],["B"],["D"],[],["C"],["A"],[],["B"],["D"],[],[],["A"],[],[],["B"],["A"],["D"],[]],[[],["D"],[],["C"],["B"],["D"],[],[],["C"],[],["A"],["B"],[],["B"],["C"],["A"],["D"],[],[],["A"]],[[],[],["A"],[],[],[],[],["B"],["D"],[],["C"],[],["D"],["C"],["A"],["B"],[],[],[],[]]],"sol":[[2,18,[1,2,4,5]]]},"e2":{"board":[[["A"],["A学"],["A"],[],["B"],["A"],[],["A"],[],[],["B"],["B"],[],["B"],[],[],[],[],[],[]],[[],[],[],[],[],["C"],["C"],[],["C"],[],[],["C"],["D"],[],["D"],["D"],["C学"],[],[],["D"]],[["B"],[],["B学"],["B"],["A"],[],[],[],["A"],[],[],["A"],["A"],[],[],["B"],[],["B"],[],[]],[[],["D"],[],[],[],[],["D"],[],["D学"],["C"],[],["D"],[],["C"],[],["C"],["D"],[],[],["C"]],[[],[],["D"],["C"],["D"],[],[],["B"],["B"],["A"],["C"],[],[],[],["C"],["A"],["B"],["D"],["A"],[]],[["D"],[],[],["A"],["C"],["B"],[],["D"],[],["D"],["A"],[],["C"],[],["B"],[],[],["C"],["B"],["A"]],[["C"],["B"],["C"],["D"],[],["D"],["B"],["C"],[],["B"],[],[],[],["A"],["A"],[],["A"],[],["D"],[]],[[],["C"],[],[],[],[],["A"],[],[],[],["D"],[],["B"],["D"],[],[],[],["A"],["C"],["B"]]],"sol":[[2,8,[0,2,3,4]],[1,7,[0]]]},"e3":{"board":[[["B"],[],[],[],[],["A"],["A"],["B"],[],[],[],["A"],[],["B"],["A"],[],[],[],["B"],["A学"]],[[],["C"],[],[],["C学"],[],[],[],[],[],["D"],[],[],["C"],["C"],["D"],["D"],[],["D"],["C"]],[[],["A"],["B"],[],["B学"],[],[],["A"],["A"],[],[],[],["A"],[],[],["B"],["B"],["B"],[],[]],[["D"],[],[],["D"],[],[],["D"],["C"],["D"],["D学"],[],["C"],["C"],[],[],[],[],["C"],[],[]],[["C"],[],["D"],["B"],[],[],["B"],["D"],["C"],["A"],["C"],[],["D"],[],[],[],["A"],["A"],[],["B"]],[[],[],[],["C"],[],["D"],["C"],[],[],["B"],["A"],["B"],["B"],[],["D"],["A"],["C"],[],["A"],["D"]],[["A"],["B"],["A"],["A"],["D"],["B"],[],[],[],["C"],["B"],["D"],[],["D"],[],["C"],[],[],["C"],[]],[[],["D"],["C"],[],["A"],["C"],[],[],["B"],[],[],[],[],["A"],["B"],[],[],["D"],[],[]]],"sol":[[3,4,[3,6,7]],[8,19,[1,4,7]]]},"e4":{"board":[[["A"],[],[],[],["A"],["B"],[],[],["B"],[],[],[],[],["A"],[],["B"],["B"],["A学"],["A"],[]],[["D"],["D"],[],["C"],[],[],[],["C"],["C"],["C"],[],["D"],["D"],[],[],[],[],[],["C学"],[]],[[],[],["B"],["A"],[],[],["B"],["A"],[],["B"],["A"],["A"],["B"],[],["B学"],[],[],[],[],[]],[[],["C"],[],[],[],["D学"],[],["D"],["D"],[],[],[],[],["D"],["C"],["C"],["C"],[],[],["D"]],[[],[],["A"],["B"],["D"],["C"],["A"],[],[],[],["D"],["B"],[],["C"],["D"],[],["A"],["C"],["B"],[]],[["C"],[],["D"],[],["B"],[],["C"],[],["A"],[],[],[],["C"],["B"],["A"],["D"],[],["B"],["D"],["A"]],[["B"],["A"],["C"],["D"],["C"],["A"],[],[],[],["D"],["B"],["C"],["A"],[],[],[],[],["D"],[],["B"]],[[],["B"],[],[],[],[],["D"],["B"],[],["A"],["C"],[],[],[],[],["A"],["D"],[],[],["C"]]],"sol":[[1,15,[1,5]]]},"e5":{"board":[[[],["A"],[],[],[],[],[],["B"],[],[],[],["A"],["A"],["B"],[],["A学"],[],["B"],["B"],["A"]],[[],[],[],[],[],["D"],[],[],["C"],["C"],["D"],[],[],["D"],["D"],["C"],["C"],[],[],["C学"]],[[],["B"],[],[],["A"],["A"],["B"],[],["A"],[],["B"],[],[],["A"],[],["B"],["B学"],[],[],[]],[["C"],[],["C"],[],[],["C"],["C"],["D"],[],["D"],[],[],[],[],[],[],["D"],["D"],["D学"],[]],[["B"],[],["D"],["D"],[],[],[],["C"],[],["B"],["A"],["C"],["D"],["C"],["B"],[],["A"],[],["A"],[]],[["D"],["C"],["A"],["B"],["B"],[],["D"],["A"],[],[],[],["B"],["C"],[],["A"],[],[],["C"],[],["D"]],[["A"],[],["B"],["C"],["D"],["B"],[],[],["D"],["A"],["C"],[],[],[],["C"],["D"],[],["A"],[],["B"]],[[],["D"],[],["A"],["C"],[],["A"],[],["B"],[],[],["D"],["B"],[],[],[],[],[],["C"],[]]],"sol":[[6,9,[1,3,5]],[2,19,[1,3]]]},"e6":{"board":[[[],[],["B"],[],[],[],["A"],[],[],["A"],["B"],[],[],[],["B"],["A"],["A学"],["B"],["A"],[]],[[],[],["C"],["D"],[],["D"],["C"],[],[],["D"],[],["D"],[],[],[],["C"],["C"],[],[],["C学"]],[["B"],["B学"],[],[],["B"],["A"],[],[],[],[],[],[],[],["B"],["A"],[],[],["A"],["B"],["A"]],[["D"],[],[],["C"],["D学"],[],[],["D"],[],[],["C"],[],[],[],["C"],["D"],[],[],["C"],["D"]],[[],["D"],[],["A"],["C"],["C"],[],["A"],["B"],[],["A"],["C"],["D"],[],[],["B"],["D"],[],[],["B"]],[["C"],[],["A"],["B"],[],[],["B"],["C"],["C"],[],["D"],["A"],["B"],["A"],["D"],[],[],[],["D"],[]],[["A"],["C"],["D"],[],["A"],[],[],["B"],["D"],["C"],[],["B"],["A"],["C"],[],[],["B"],["D"],[],[]],[[],["A"],[],[],[],["B"],["D"],[],["A"],["B"],[],[],["C"],["D"],[],[],[],["C"],[],[]]],"sol":[[5,13,[4,6]],[9,19,[1,3,6]],[11,17,[2,5]]]},"m1":{"board":[[[],["A"],[],["A学"],["B"],[],[],[],[],["B"],[],["A"],[],[],["A"],["B"],[],["B"],["A"],[]],[["C学"],[],[],["D"],[],[],["D"],[],["D"],["D"],[],["C"],[],[],[],["C"],["C"],[],["C"],[]],[["B"],[],["B学"],[],[],["B"],[],[],["A"],[],["B"],[],["A"],[],[],["A"],["A"],[],[],["B"]],[["D"],["D"],["C"],[],["D"],["D"],["C"],[],[],[],[],[],[],["C"],["D学"],[],[],["C"],[],[]],[[],["C"],["A"],["B"],[],["A"],["B"],["A"],["C"],[],["D"],[],["B"],["D"],[],[],[],[],["D"],["C"]],[[],["B"],["D"],["C"],["A"],["C"],[],["D"],[],[],["A"],["B"],["D"],["B"],["C"],[],[],["A"],[],[]],[["A"],[],[],[],["C"],[],["A"],["C"],[],["A"],[],["D"],["C"],[],["B"],["D"],["B"],[],["B"],["D"]],[[],[],[],[],[],[],[],["B"],["B"],["C"],["C"],[],[],["A"],[],[],["D"],["D"],[],["A"]]],"sol":[[7,18,[1,6,7]],[5,18,[0,3,4]]]},"m2":{"board":[[["B"],["A"],["B"],["A"],[],["B"],[],[],[],[],[],[],[],[],["A"],[],[],["B"],["A"],["A学"]],[[],["D"],[],["D"],[],[],[],["D"],["C"],[],[],["C学"],["C"],["D"],["C"],[],[],[],[],["C"]],[["A"],["B"],[],[],[],["A"],["B"],[],[],[],["B"],["B"],[],[],[],["A"],["A"],[],["B学"],[]],[["C"],[],["D"],[],["D学"],["D"],[],["C"],[],[],[],["D"],[],["C"],["D"],[],[],["C"],[],[]],[["D"],[],[],["B"],["A"],[],["C"],[],["D"],["A"],["C"],[],[],["B"],[],[],["C"],["A"],["D"],["B"]],[[],[],["C"],[],["C"],[],[],["B"],["A"],["D"],["D"],[],["A"],["A"],["B"],["C"],["B"],["D"],[],[]],[[],["C"],[],["C"],["B"],[],["D"],["A"],[],["B"],["A"],["A"],["D"],[],[],["B"],[],[],["C"],["D"]],[[],[],["A"],[],[],["C"],["A"],[],["B"],["C"],[],[],["B"],[],[],["D"],["D"],[],[],[]]],"sol":[[9,11,[3,5]],[11,19,[2,4]],[5,11,[1,7]]]},"j1":{"board":[[[],[],[],["A学"],[],[],[],[],[],["A"],[],["B"],[],["A"],["B"],["A"],[],["B"],["TT"],["B"]],[[],["C"],["D"],["C"],[],[],["D"],["C"],["C"],[],["C学"],[],[],[],["D"],[],[],[],["TT"],["D"]],[["A"],["B"],["A"],[],["B学"],[],[],["B"],["B"],[],[],["A"],["A"],[],[],[],[],[],["B"],[]],[[],["D"],[],[],["D"],[],["C"],[],[],[],["D"],[],["C"],["C"],[],["D学"],[],[],["D"],["C"]],[["C"],["A"],[],[],["A"],["D"],[],["D"],[],["D"],["B"],[],["B"],[],[],["C"],["B"],["A"],["C"],[]],[["D"],[],["C"],["B"],["C"],["B"],[],[],["A"],["C"],[],[],["D"],["B"],["A"],[],["D"],[],[],["A"]],[["B"],[],[],[],[],["A"],["A"],[],["D"],["B"],["A"],["C"],[],["D"],["C"],["B"],["C"],["D"],[],[]],[[],[],["B"],["D"],[],["C"],["B"],["A"],[],[],[],["D"],[],[],[],[],["A"],["C"],[],[]]],"sol":[[13,18,[0,1]]]},"j2":{"board":[[["A"],[],[],["A"],["B"],["A"],[],["A学"],[],[],[],[],["B"],[],[],["A"],[],["B"],["B"],[]],[[],["D"],[],[],[],[],["D"],["D"],[],["C"],["C"],["D"],["C学"],["C"],[],["C"],[],[],[],[]],[[],[],[],[],["A"],[],[],[],["B"],["B"],["B"],["A"],[],["A"],["B"],[],["B学"],[],[],["A"]],[[],[],[],["D"],[],["D学"],["C"],["C"],[],[],["D"],[],["D"],[],["C"],[],["D"],[],[],["C"]],[[],["A"],["D"],["B"],[],[],["B"],[],["A"],[],["A"],["C"],[],[],["D"],["B"],["C"],["C"],["D"],[]],[["C"],["B"],["C"],[],["C"],["B"],[],[],[],["D"],[],[],["A"],["D"],[],["D"],[],["A"],["A"],["B"]],[["B"],["C"],[],[],[],["C"],["A"],["B"],["D"],[],[],["B"],[],[],["A"],[],["A"],["D"],["C"],["D"]],[["D"],[],["GO"],["C"],["D"],[],[],[],["C"],["A"],[],[],[],["B"],[],[],[],[],[],[]]],"sol":[[2,6,[1,4,6,7]]]},"f1":{"board":[[["B"],[],[],[],[],["A"],["B"],[],["A"],[],[],[],["A"],["B"],["B"],[],[],[],["A"],["A学"]],[["D"],[],["C"],[],[],["D"],["C"],[],[],["D"],[],["C"],[],[],[],[],["D"],[],["C"],["C学"]],[[],["A"],[],["B"],[],["B"],[],["A"],[],[],["A"],[],["B"],[],[],["A"],["B"],[],[],["B学"]],[[],["C"],["D"],[],[],[],["D"],[],["D"],[],["C"],[],["C"],[],[],["D"],[],["C"],[],["D学"]],[[],["D"],["B"],["C"],["A"],[],["A"],[],[],["A"],["D"],["B"],["D"],[],[],["C"],["C"],[],["B"],[]],[["A"],[],["A"],["D"],["B"],[],[],["D"],["B"],["C"],[],[],[],["C"],["C"],["B"],["A"],["D"],[],[]],[["C"],["B"],[],["A"],["C"],[],[],["B"],["C"],[],["B"],["D"],[],["A"],["D"],[],[],["A"],["D"],[]],[[],[],[],[],["D"],["C"],[],["C"],[],["B"],[],["A"],[],["D"],["A"],[],[],["B"],[],[]]],"sol":[[13,16,[4,5,6]],[0,18,[0,4,5]]]},"x1":{"board":[[["A"],["B"],[],[],[],["B"],[],[],[],["B"],["A"],[],[],["A学"],["B"],["A"],[],[],[],["A"]],[[],[],[],[],["D"],[],[],["C"],["C学"],[],["C"],[],["D"],["C"],["D"],["D"],["C"],[],[],[]],[[],[],[],["B学"],["A"],["A"],[],[],["A"],[],[],["B"],[],[],[],[],["A"],["B"],["B"],["B"]],[["D学"],[],["C"],["D"],["C"],["C"],["D"],[],[],["D"],[],[],[],[],[],["C"],[],["D"],[],[]],[["B"],["A"],[],[],[],["D"],["C"],["D"],[],[],[],["D"],["B"],[],["A"],["B"],[],["A"],["C"],["C"]],[[],["C"],["D"],["A"],[],[],[],["B"],["D"],["C"],["B"],["C"],["A"],["B"],[],[],[],[],["A"],["D"]],[[],["D"],["B"],["C"],["B"],[],["A"],[],[],["A"],["D"],["A"],[],[],["C"],[],["B"],["C"],["D"],[]],[["C"],[],["A"],[],[],[],["B"],["A"],["B"],[],[],[],["C"],["D"],[],[],["D"],[],[],[]]],"sol":[[0,18,[0,5]],[5,19,[3,4,5]],[2,4,[1,5]]]},"x2":{"board":[[[],[],["A"],[],["B"],[],["A"],["B"],["B"],[],["A"],[],["A学"],[],["A"],[],["B"],[],[],[]],[[],[],[],[],[],["C学"],["C"],[],["C"],["D"],[],["D"],[],[],["D"],["C"],["D"],[],["C"],[]],[[],[],["B"],["B"],[],[],[],[],["A"],["B学"],[],["B"],[],[],[],["A"],["A"],["A"],[],["B"]],[["D"],["C"],["D"],[],[],["D"],[],[],[],[],[],["C"],[],["D学"],["C"],[],["C"],["D"],[],[]],[["C"],["D"],[],[],["A"],["B"],["D"],["C"],[],[],["B"],[],["B"],["A"],[],["D"],[],["C"],[],["A"]],[[],["B"],[],["A"],["D"],["A"],[],[],[],["A"],["D"],[],["C"],["C"],["B"],[],[],["B"],["D"],["C"]],[["A"],[],["C"],["D"],["C"],[],["B"],["A"],["D"],["C"],[],[],[],["B"],[],["B"],[],[],["A"],["D"]],[["B"],["A"],[],["C"],[],[],[],["D"],[],[],["C"],["A"],["D"],[],[],[],[],[],["B"],[]]],"sol":[[0,6,[0,6,7]],[5,12,[3,7]],[2,18,[2,7]]]},"x3":{"board":[[["B"],["A"],[],["A"],[],[],[],["B"],[],[],[],[],["B"],["A学"],[],[],["B"],["A"],["A"],[]],[["D"],[],["D"],[],["C学"],[],[],[],[],["C"],["D"],[],[],[],["D"],[],["C"],["C"],["C"],[]],[[],[],["B学"],["B"],[],[],["A"],[],["A"],["B"],[],["A"],[],[],[],["B"],[],[],["B"],["A"]],[[],[],[],[],["D学"],["C"],[],["C"],["D"],["D"],["C"],[],[],[],[],["C"],["D"],["D"],[],[]],[["A"],["D"],[],["C"],["B"],["A"],["C"],[],[],[],["A"],[],["D"],["D"],["C"],[],[],["B"],[],["B"]],[[],["B"],["C"],["D"],["A"],["D"],[],["A"],["C"],[],["B"],["C"],[],["B"],["A"],[],[],[],[],["D"]],[["C"],[],[],[],[],["B"],["D"],[],["B"],["A"],[],["B"],["A"],["C"],[],["D"],["A"],[],["D"],["C"]],[[],["C"],["A"],[],[],[],["B"],["D"],[],[],[],["D"],["C"],[],["B"],["A"],[],[],[],[]]],"sol":[[0,3,[0,2,4,6]],[5,18,[1,3]],[8,18,[0,2,3,5,6]]]},"x4":{"board":[[["A"],[],[],["B"],[],["B"],[],["TT"],["B"],[],[],["A"],[],[],[],[],[],["B"],["A学"],["A"]],[[],["D"],[],["C"],["C"],[],["D"],["TT"],[],[],[],["D"],[],[],["C学"],["C"],["D"],[],[],["C"]],[[],["B学"],["B"],[],["A"],[],[],["B"],[],["A"],["A"],[],[],[],[],[],["B"],["A"],["B"],[]],[["D"],["C"],["D学"],[],["D"],["C"],[],[],[],["C"],["D"],[],[],["C"],["D"],[],[],[],[],[]],[[],[],["C"],["A"],["B"],[],[],["C"],["A"],[],[],["C"],["D"],["D"],["B"],[],["A"],[],["D"],["B"]],[["B"],[],["A"],[],[],[],["B"],["D"],["D"],[],["C"],["B"],["C"],["A"],[],["A"],["C"],[],[],["D"]],[["C"],["A"],[],["D"],[],["D"],["A"],[],[],["D"],[],[],["B"],["B"],["A"],["B"],[],["C"],["C"],[]],[[],[],[],[],[],["A"],["C"],[],["C"],["B"],["B"],[],["A"],[],[],["D"],[],["D"],[],[]]],"sol":[[9,16,[1,6]],[7,13,[0,1,3,4,5]],[7,19,[1,3]]]},"x5":{"board":[[[],["B"],[],["B"],[],[],["A"],["A"],["B"],[],[],["A"],["A学"],[],[],[],[],["A"],["B"],[]],[[],["D"],[],[],[],["C"],["D"],[],[],[],["C"],[],["C学"],["C"],["D"],["C"],[],["D"],[],[]],[[],[],["A"],[],["B"],["A"],[],[],[],[],["B"],[],["B"],["A"],[],[],["B学"],["B"],["A"],[]],[["C"],[],[],["C"],["D"],[],["C"],[],["D"],[],[],["C"],[],["D学"],[],["D"],[],[],[],["D"]],[[],["C"],["B"],[],["A"],["B"],["B"],[],["C"],["D"],["D"],[],[],[],["A"],[],["C"],[],["D"],["A"]],[["D"],[],[],["A"],["C"],["D"],[],["B"],[],[],[],["D"],[],["B"],["C"],["A"],["A"],["C"],[],["B"]],[["B"],["A"],["D"],[],[],[],[],["D"],["A"],["C"],["A"],[],["D"],[],["B"],["B"],[],[],["C"],["C"]],[["A"],[],["C"],["D"],[],[],[],["C"],[],["GO"],[],["B"],[],[],[],[],["D"],[],[],[]]],"sol":[[11,18,[3,6]],[6,9,[0,1,4,7]],[11,14,[0,4]]]}};
+const $=id=>document.getElementById(id);
+const KEY='jikanwari-5x4-v1';
+const store={load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}},save(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
+const prog=store.load();prog.clear=prog.clear||{};
+let cur=0,b,init,hist=[],sel=null,drag=null,hintStep=0,timer=null,played=false,won=false,locks=new Set();
+const TK=()=>TASKS[cur],PZ=()=>PUZ[TK().id];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function solMoves(pz){let bb=cloneB(pz.board),n=0;for(const sw of pz.sol){const[x,y,ts]=sw;for(const t of ts)for(const code of[...bb[t][x],...bb[t][y]]){if(isJoint(code)&&JOINTS[code].teachers[0]!==t)continue;n++}bb=applySwap(bb,sw)}return n}
+const starsOf=m=>m<=3?1:m<=6?2:m<=9?3:4;
+TASKS.forEach(tk=>{tk.moves=solMoves(PUZ[tk.id]);tk.level=Math.max(starsOf(tk.moves),tk.conds.length>1?3:1)});
+const pairMode=()=>$('pair').checked,showCand=()=>$('cand').checked;
+function msg(html,kind){const m=$('message');m.innerHTML=html||'';m.className=kind||''}
+function stopPlay(){if(timer){clearInterval(timer);timer=null;$('play').textContent='解答例を再生'}}
+
+let listOpen=false;
+function showList(on){listOpen=on;$('tasklist').hidden=!on;$('taskview').hidden=on;$('flist').classList.toggle('on',on);
+ if(on&&prog.ui.min){prog.ui.min=false;placePanel()}if(on){renderSide();const a=$('tasklist').querySelector('.titem.active');if(a)a.scrollIntoView({block:'nearest'})}}
+function renderSide(){const cats=[];TASKS.forEach((tk,i)=>{let g=cats.find(c=>c.n===tk.cat);if(!g)cats.push(g={n:tk.cat,items:[]});g.items.push(i)});
+ $('tasklist').innerHTML=`<div class="listhead"><b>課題一覧</b><button class="btn" id="closelist">× 閉じる</button></div><div class="cols">`+cats.map(g=>`<h3>${g.n}</h3>`+g.items.map(i=>{const tk=TASKS[i],done=tk.id in prog.clear;
+  return `<button class="titem ${i===cur?'active':''}" data-i="${i}"><span class="chk">${done?'✓':''}</span><span>${esc(tk.title)}</span><span class="st">${'★'.repeat(tk.level)}</span></button>`}).join('')).join('')
+  +`</div><div class="side-foot"><span>${Object.keys(prog.clear).length}/${TASKS.length} クリア</span><button class="linkbtn" id="wipe">記録を消去</button></div>`;
+ $('tasklist').querySelectorAll('.titem').forEach(el=>el.onclick=()=>{showList(false);start(+el.dataset.i)});
+ $('closelist').onclick=()=>showList(false);
+ $('wipe').onclick=()=>{prog.clear={};store.save(prog);renderSide();render()};
+ $('prog').textContent=`クリア ${Object.keys(prog.clear).length} / ${TASKS.length}`}
+
+function start(i){stopPlay();cur=i;init=PZ().board;b=cloneB(init);hist=[];sel=null;hintStep=0;played=false;won=false;locks=lockSet(TK());
+ msg('');prog.last=TK().id;store.save(prog);renderSide();render();if(prog.ui&&prog.ui.dock)window.scrollTo({top:0,behavior:'smooth'})}
+
+function movers(t,x,code){return pairMode()&&isJoint(code)?JOINTS[code].teachers.filter(u=>u===t||b[u][x].includes(code)):[t]}
+function check(t,x,i,y){const code=b[t][x][i],f=info(t,code);
+ if(x===y)return{ok:false,why:''};
+ if(locks.has(t+':'+code))return{ok:false,why:'🔒 固定コマは動かせません。'};
+ const ts=movers(t,x,code);
+ for(const u of ts){if(b[u][y].length>=2)return{ok:false,why:`${TEACHERS[u].name}先生の${slotName(y)}にはすでに2授業あります。3授業以上は重ねられません。`};
+  if(isJoint(code)&&b[u][y].includes(code))return{ok:false,why:'同じ授業がすでにあります。'}}
+ const partnerAtY=isJoint(code)&&f.teachers.some(u=>!ts.includes(u)&&b[u][y].includes(code));
+ if(!partnerAtY)for(const c of f.classes)if(classAt(b,c,y).length>=2)return{ok:false,why:`${c}組の${slotName(y)}にはすでに2授業あります。3授業以上は重ねられません。`};
+ const fill=ts.every(u=>!b[u][y].length)&&f.classes.every(c=>!classAt(b,c,y).length);
+ return{ok:true,kind:partnerAtY?'join':fill?'fill':'over'}}
+function doMove(t,x,i,y){if(x===y){sel=null;render();return}
+ const r=check(t,x,i,y);if(!r.ok){msg(r.why,'warn');sel=null;render();return}
+ stopPlay();const code=b[t][x][i],ts=movers(t,x,code),before=cloneB(b);
+ for(const u of ts){const k=u===t?i:b[u][x].indexOf(code);b[u][x].splice(k,1);b[u][y].push(code)}
+ hist.push({before,text:`${ts.map(u=>TEACHERS[u].name).join('・')}先生　${info(t,code).full}：${slotName(x)} → ${slotName(y)}`,cells:ts.flatMap(u=>[u+'_'+x,u+'_'+y])});
+ sel=null;
+ // 次の一手の案内
+ const f=info(t,code),notes=[];
+ for(const c of f.classes){const n=classAt(b,c,y).length;if(n>1)notes.push(`${c}組の${slotName(y)}が重複しています。もう一方の授業を、空いたコマ（例：${slotName(x)}）などへ動かしましょう。`)}
+ for(const u of ts)if(b[u][y].length>1)notes.push(`${TEACHERS[u].name}先生の${slotName(y)}に授業が2つあります。どちらかを別のコマへ。`);
+ msg(notes.slice(0,2).join('<br>'),notes.length?'info':'');render()}
+function undo(){stopPlay();const v=hist.pop();if(v){b=v.before;sel=null;msg('');render()}}
+
+function cellKey(t,s){return t+'_'+s}
+function render(){const tk=TK(),pz=PZ(),st=stats(b),ev=evalTask(tk,b),goal=ev.every(e=>!e.v),win=st.ok&&goal;
+ // 課題ヘッダ
+ $('cat').textContent=tk.cat;$('stars').textContent='難易度 '+'★'.repeat(tk.level)+'☆'.repeat(4-tk.level);
+ $('est').textContent=`目安 ${tk.moves}手（入れ替え${pz.sol.length}回）`;
+ const best=prog.clear[tk.id];$('best').hidden=!(tk.id in prog.clear);$('best').textContent=`✓ クリア済み（最少 ${best}手）`;
+ $('title').textContent=tk.title;$('goal').innerHTML=tk.goal;$('story').textContent=tk.story;$('tip').textContent=tk.tip;
+ $('conds').innerHTML=ev.map(e=>`<li class="${e.v?'ng':'ok'}"><span class="mk">${e.v?'✕':'✓'}</span>${esc(e.label)}<span class="val">${e.v?'あと '+e.v:'達成'}${e.now?'（現在 '+e.now+'）':''}</span></li>`).join('');
+ const rule=(l,v)=>`<li class="${v?'ng':'ok'}"><span class="mk">${v?'✕':'✓'}</span>${l}<span class="val">${v}</span></li>`;
+ $('rules').innerHTML=rule('クラスの空きコマ',st.gaps)+rule('クラスの重複',st.cover)+rule('教員の重複',st.tover)+(tk.variant==='tt'?rule('A組の数学TT：山田・小林が同じコマにそろっていない',st.jmis):'');
+ $('stats').innerHTML=`<span class="stat">移動 <b>${hist.length}</b> 手</span><span class="stat">目安 <b>${tk.moves}</b> 手</span><span class="stat ${win?'good':goal?'':'bad'}">${win?'クリア！':goal?'条件は達成。あとは空き・重複を解消':'調整中'}</span>`;
+ $('undo').disabled=!hist.length;$('pairwrap').style.display=tk.variant==='tt'?'':'none';
+ $('hint').textContent=hintStep>=pz.sol.length?'ヒントを隠す':`ヒント（${hintStep}/${pz.sol.length}）`;
+ // 目印
+ const mT=new Set(),mC=new Set(),mRow=new Set();ev.forEach(e=>e.m.forEach(m=>{if(m.s===undefined){if(m.t!==undefined)mRow.add(m.t)}else if(m.t!==undefined)mT.add(cellKey(m.t,m.s));else mC.add(m.c+'_'+m.s)}));
+ // 光らせる授業（教員表 t_s_code ／ クラス表 c_s_code）
+ const gT=new Set(),gC=new Set();
+ ev.forEach(e=>e.m.forEach(m=>{if(m.s===undefined)return;
+  if(m.t!==undefined){for(const code of b[m.t][m.s]){gT.add(m.t+'_'+m.s+'_'+code);for(const c of info(m.t,code).classes)gC.add(c+'_'+m.s+'_'+code)}}
+  else for(const e2 of classAt(b,m.c,m.s)){if(m.subj&&e2.subj!==m.subj)continue;gC.add(m.c+'_'+m.s+'_'+e2.code);for(const t of e2.f.teachers)if(b[t][m.s].includes(e2.code))gT.add(t+'_'+m.s+'_'+e2.code)}}));
+ const fo=tk.focus||{},fT=new Set(fo.t||[]),fS=new Set(fo.s||[]),fC=new Set(fo.c||[]);
+ const hint=new Set();if(hintStep>0&&hintStep<=pz.sol.length){const[x,y,ts]=pz.sol[hintStep-1];ts.forEach(t=>{hint.add(cellKey(t,x));hint.add(cellKey(t,y))})}
+ const recent=new Set(hist.length?hist[hist.length-1].cells:[]);
+ const cand={};if(sel&&showCand()){const[t,s,i]=sel;for(let y=0;y<S;y++){if(y===s)continue;const r=check(t,s,i,y);cand[y]=r.ok?r.kind:'ng'}}
+ // 教員表
+ const head=`<thead><tr><th rowspan="2" class="name">{N}</th>${DAYS.map((d,i)=>`<th colspan="4" class="day">${d}曜日</th>`).join('')}{TOT}</tr><tr>${range(0,S).map(s=>`<th class="per p${per(s)} ${fS.has(s)?'focus':''}">${per(s)+1}限<small>${PERIOD_TIME[per(s)]}</small></th>`).join('')}</tr></thead>`;
+ let h='<table class="tt">'+head.replace('{N}','教員').replace('{TOT}','<th rowspan="2" class="tot">週計</th>')+'<tbody>';
+ b.forEach((row,t)=>{const te=TEACHERS[t];
+  const dupN=row.filter(c=>c.length>1).length;
+  h+=`<tr><th class="${fT.has(t)?'focus':''} ${mRow.has(t)?'markrow glowrow':dupN?'dupgrow':''}"><b>${te.name}</b><small>${te.subj}${te.home?'・'+te.home+'組担任':''}</small>${dupN?`<span class="dupnote">⚠ 授業が重複中</span>`:''}</th>`;
+  row.forEach((cs,s)=>{const o=init[t][s],changed=cs.join()!==o.join(),k=cellKey(t,s);
+   const cls=['slot','p'+per(s)];
+   if(changed)cls.push(cs.length?'changed':'vacated');if(recent.has(k))cls.push('recent');if(cs.length>1)cls.push('split');
+   if(mT.has(k))cls.push('mark');if(hint.has(k))cls.push('hint');
+   if(sel&&sel[0]===t&&cand[s])cls.push('cand-'+cand[s]);
+   else if(fT.has(t)&&fS.has(s))cls.push('fboth');else if(fS.has(s)&&(fT.has(t)||!fT.size))cls.push('fcol');else if(fT.has(t))cls.push('frow');
+   const pcs=cs.map((code,i)=>{const f=info(t,code),lk=locks.has(t+':'+code);
+    const conf=cs.length>1||f.classes.some(c=>classAt(b,c,s).length>1)||(isJoint(code)&&jointMismatch(b,s).includes(code));
+    const pk=sel&&sel[0]===t&&sel[1]===s&&sel[2]===i,gl=gT.has(t+'_'+s+'_'+code)?'glow':conf?'glowA':'';
+    return `<div class="piece c${f.color} ${code==='TT'?'tt':''} ${f.subj==='学活'?'hr':''} ${conf?'conflict':''} ${gl} ${pk?'pick':''} ${lk?'locked':''}" ${lk?'':'draggable="true"'} tabindex="0" role="button" data-i="${i}" title="${esc(f.full+'（'+te.name+'先生）')}">${f.label}${lk?'🔒':''}</div>`}).join('');
+   h+=`<td class="${cls.join(' ')}" data-t="${t}" data-s="${s}"><div class="pieces">${pcs||'<span class="dash" style="margin:auto">–</span>'}</div>${changed?`<span class="orig">元：${o.length?o.map(c=>info(t,c).label).join('・'):'空き'}</span>`:''}</td>`});
+  const loads=range(0,5).map(d=>tLoad(b,t,d));
+  h+=`<td class="tot">${loads.reduce((a,c)=>a+c,0)}<small>${loads.join('·')}</small></td></tr>`});
+ $('teachers').innerHTML=h+'</tbody></table>';
+ // クラス表
+ h='<table class="tt">'+head.replace('{N}','クラス').replace('{TOT}','<th rowspan="2" class="tot"></th>')+'<tbody>';
+ const selCls=sel?info(sel[0],b[sel[0]][sel[1]][sel[2]]).classes:[];
+ CLASSES.forEach(c=>{h+=`<tr><th class="${fC.has(c)||selCls.includes(c)?'focus':''}"><b>${c}組</b><small>担任 ${TEACHERS[HOME[c]].name}</small></th>`;
+  for(let s=0;s<S;s++){const es=classAt(b,c,s),k=c+'_'+s,cls=['p'+per(s)];
+   if(mC.has(k))cls.push('mark');
+   if(!es.length){cls.push('empty','pulse');h+=`<td class="${cls.join(' ')}">空き</td>`;continue}
+   if(es.length>1)cls.push('split');else if(fC.has(c)&&fS.has(s))cls.push('fboth');else if(fC.has(c))cls.push('frow');else if(fS.has(s)&&!fC.size)cls.push('fcol');
+   const mis=jointMismatch(b,s);
+   h+=`<td class="${cls.join(' ')}"><div class="pieces">${es.map(e=>{const half=isJoint(e.code)&&mis.includes(e.code);
+    const who=isJoint(e.code)?e.f.teachers.filter(t=>b[t][s].includes(e.code)).map(t=>TEACHERS[t].name).join('・'):TEACHERS[e.t].name;
+    const nm=e.code==='TT'?'数学TT':e.code==='GO'?'体育合同':e.subj;
+    const tdup=!isJoint(e.code)&&b[e.t][s].length>1;
+    const gl=gC.has(c+'_'+s+'_'+e.code)?'glow':(half||es.length>1||tdup)?'glowA':'';
+    return `<div class="cpiece ${half?'half':'c'+c} ${gl}" data-t="${e.t}" data-s="${s}" data-code="${e.code}" title="${esc(e.f.full)}"><b>${nm}</b><small>${half?who+'のみ':tdup?'⚠'+who:who}</small></div>`}).join('')}</div></td>`}
+  h+='<td class="tot"></td></tr>'});
+ $('groups').innerHTML=h+'</tbody></table>';
+ $('history').innerHTML=hist.map(v=>`<li>${esc(v.text)}</li>`).join('');$('history').scrollTop=1e9;
+ // クリア判定
+ if(win&&!won){won=true;const n=hist.length;if(prog.ui&&prog.ui.min){prog.ui.min=false;placePanel()}
+  if(!played){const prev=prog.clear[tk.id];if(prev===undefined||n<prev)prog.clear[tk.id]=n;store.save(prog);renderSide();$('best').hidden=false;$('best').textContent=`✓ クリア済み（最少 ${prog.clear[tk.id]}手）`}
+  $('wintext').textContent=played?'解答例の再生が完了しました':n<=tk.moves?'クリア！ 目安どおりの手数です':'クリア！';
+  $('winsub').textContent=played?'「最初から」を押して、自分の手で挑戦してみましょう。':`${n}手でクリア（目安 ${tk.moves}手）${n>tk.moves?'。より少ない手数も目指せます。':''}`}
+ $('win').classList.toggle('show',win);
+ $('ftitle').textContent='課題の詳細と操作';
+ $('hstate').className='chip state '+(win?'g':'r');$('hstate').textContent=win?'クリア！':`いま：やること ${ev.filter(e=>!e.v).length}/${ev.length} 達成・空き重複 ${st.gaps+st.cover+st.tover+st.jmis}・${hist.length}手`;
+ const okN=ev.filter(e=>!e.v).length,bad=st.gaps+st.cover+st.tover+st.jmis;
+ $('fsum').innerHTML=win?'<span class="g">クリア！</span>':`<span class="${okN===ev.length?'g':'r'}">条件 ${okN}/${ev.length}</span><span class="${bad?'r':'g'}">空き・重複 ${bad}</span><span>${hist.length}手</span>`;
+ bind()}
+
+function bind(){
+ document.querySelectorAll('#teachers td.slot').forEach(el=>{const t=+el.dataset.t,s=+el.dataset.s;
+  el.onclick=()=>{if(sel&&sel[0]===t&&sel[1]!==s)doMove(sel[0],sel[1],sel[2],s);else if(sel){sel=null;render()}};
+  el.ondragover=e=>{if(drag&&drag[0]===t){e.preventDefault();e.dataTransfer.dropEffect='move'}};
+  el.ondrop=e=>{e.preventDefault();if(drag&&drag[0]===t){const d=drag;drag=null;doMove(d[0],d[1],d[2],s)}};
+  el.querySelectorAll('.piece').forEach(p=>{const i=+p.dataset.i;
+   p.onclick=e=>{e.stopPropagation();if(sel&&sel[0]===t&&sel[1]!==s)doMove(sel[0],sel[1],sel[2],s);
+    else if(sel&&sel[0]===t&&sel[1]===s&&sel[2]===i){sel=null;render()}
+    else{const code=b[t][s][i];if(locks.has(t+':'+code)){msg('🔒 固定コマは動かせません。','warn');return}sel=[t,s,i];msg(`${TEACHERS[t].name}先生の「${info(t,code).full}」（${slotName(s)}）を選択中。移動先をクリックしてください。緑の点線は移すとクラスの空きが埋まるコマ、灰色の点線は一時的に重ねて置けるコマです。`,'info');render()}};
+   p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();p.click()}};
+   p.ondragstart=e=>{const code=b[t][s][i];if(locks.has(t+':'+code)){e.preventDefault();return}drag=[t,s,i];e.dataTransfer.setData('text/plain',drag.join(','));e.dataTransfer.effectAllowed='move';
+    if(showCand())document.querySelectorAll(`#teachers td.slot[data-t="${t}"]`).forEach(td=>{const y=+td.dataset.s;if(y===s)return;const r=check(t,s,i,y);td.classList.add('cand-'+(r.ok?r.kind:'ng'))})};
+   p.ondragend=()=>{drag=null;document.querySelectorAll('#teachers td.slot').forEach(td=>td.classList.remove('cand-fill','cand-over','cand-join','cand-ng'))}})});
+ document.querySelectorAll('#groups .cpiece').forEach(el=>el.onclick=()=>{const t=+el.dataset.t,s=+el.dataset.s,i=b[t][s].indexOf(el.dataset.code);if(i<0)return;
+  if(sel&&sel[0]===t&&sel[1]===s&&sel[2]===i){sel=null;render();return}
+  if(locks.has(t+':'+b[t][s][i])){msg('🔒 固定コマは動かせません。','warn');return}
+  sel=[t,s,i];msg(`${TEACHERS[t].name}先生の「${info(t,b[t][s][i]).full}」（${slotName(s)}）を選択中。教員別の表で移動先をクリックしてください。`,'info');render();
+  const td=document.querySelector(`#teachers td.slot[data-t="${t}"][data-s="${s}"]`);if(td)td.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})})}
+
+$('undo').onclick=undo;$('reset').onclick=()=>start(cur);
+$('hint').onclick=()=>{const pz=PZ();if(hintStep>=pz.sol.length){hintStep=0;msg('');render();return}hintStep++;
+ const names=ts=>ts.map(t=>TEACHERS[t].name).join('・');
+ msg('<b>初期状態からの入れ替え手順</b>（紫の枠）'+pz.sol.slice(0,hintStep).map(([x,y,ts],i)=>`<span class="step">ステップ${i+1}：${slotName(x)} ⇄ ${slotName(y)}　…　${names(ts)}先生の行で入れ替え</span>`).join('')+(hintStep<pz.sol.length?'<span class="step" style="color:#5b6b80">もう一度押すと次のステップを表示します。</span>':''),'info');render()};
+$('play').onclick=()=>{if(timer){stopPlay();return}
+ const pz=PZ();b=cloneB(init);hist=[];sel=null;won=false;played=true;hintStep=0;msg('解答例を再生しています…','info');
+ const steps=[];pz.sol.forEach(([x,y,ts],k)=>ts.forEach(t=>steps.push([x,y,t,k])));let i=0;render();$('play').textContent='■ 停止';
+ timer=setInterval(()=>{if(i>=steps.length){stopPlay();msg('解答例の再生が完了しました。','info');render();return}
+  const[x,y,t,k]=steps[i++],before=cloneB(b),a=b[t][x];b[t][x]=b[t][y];b[t][y]=a;
+  const lab=cs=>cs.length?cs.map(c=>info(t,c).label).join('・'):'空き';
+  hist.push({before,text:`［解答例${k+1}］${TEACHERS[t].name}先生：${slotName(x)}（${lab(b[t][y])}）⇄ ${slotName(y)}（${lab(b[t][x])}）`,cells:[t+'_'+x,t+'_'+y]});render()},750)};
+$('next').onclick=()=>{let n=TASKS.findIndex((tk,i)=>i>cur&&!(tk.id in prog.clear));if(n<0)n=TASKS.findIndex(tk=>!(tk.id in prog.clear));start(n<0?(cur+1)%TASKS.length:n)};
+$('cand').onchange=render;
+$('glow').onchange=()=>{document.body.classList.toggle('noglow',!$('glow').checked);prog.ui.glow=$('glow').checked;store.save(prog)};
+// ===== フローティングパネル =====
+prog.ui=prog.ui||{};
+const panel=$('taskpanel');
+function placePanel(){const u=prog.ui;panel.classList.toggle('floating',!u.dock);panel.classList.toggle('min',!!u.min);
+ $('fmin').textContent=u.min?'▸':'▾';$('fdock').textContent=u.dock?'⧉ フローティングに戻す':'📌';$('fdock').title=u.dock?'フローティングにする':'画面上部に固定する';
+ if(u.dock){panel.style.left=panel.style.top='';return}
+ const w=panel.offsetWidth||460,h=panel.offsetHeight||60;
+ if(u.x===undefined){u.x=window.innerWidth-w-20;u.y=(document.querySelector('header').offsetHeight||70)+12}
+ u.x=Math.min(Math.max(8,u.x),window.innerWidth-w-8);u.y=Math.min(Math.max((document.querySelector('header').offsetHeight||0)+6,u.y),window.innerHeight-Math.min(h,48)-8);
+ panel.style.left=u.x+'px';panel.style.top=u.y+'px'}
+$('hprev').onclick=()=>{showList(false);start((cur+TASKS.length-1)%TASKS.length)};
+$('hnext').onclick=()=>{showList(false);start((cur+1)%TASKS.length)};
+$('flist').onclick=e=>{e.stopPropagation();showList(!listOpen)};
+$('fmin').onclick=e=>{e.stopPropagation();prog.ui.min=!prog.ui.min;store.save(prog);placePanel()};
+$('fdock').onclick=e=>{e.stopPropagation();prog.ui.dock=!prog.ui.dock;store.save(prog);placePanel()};
+$('fhead').ondblclick=e=>{if(e.target.closest('.fbtn'))return;prog.ui.min=!prog.ui.min;store.save(prog);placePanel()};
+let pd=null;
+$('fhead').onpointerdown=e=>{if(prog.ui.dock||e.target.closest('.fbtn')||e.button!==0)return;pd={dx:e.clientX-panel.offsetLeft,dy:e.clientY-panel.offsetTop};$('fhead').setPointerCapture(e.pointerId);e.preventDefault()};
+$('fhead').onpointermove=e=>{if(!pd)return;prog.ui.x=e.clientX-pd.dx;prog.ui.y=e.clientY-pd.dy;placePanel()};
+$('fhead').onpointerup=$('fhead').onpointercancel=()=>{if(pd){pd=null;store.save(prog)}};
+window.addEventListener('resize',placePanel);
+$('prog').onclick=()=>showList(true);$('prog').title='課題一覧を開く';
+if(prog.ui.glow===false){$('glow').checked=false;document.body.classList.add('noglow')}$('pair').onchange=render;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sel){sel=null;msg('');render()}if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo()}});
+start(Math.max(0,TASKS.findIndex(tk=>tk.id===prog.last)));placePanel();
+</script>
+</body>
+</html>
